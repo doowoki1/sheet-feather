@@ -368,33 +368,61 @@
   };
 
   /* ── XLSX (SheetJS) ────────────────────────────────── */
+  /* 기본(문자열) 경로 — 기존 8종 도구가 쓰는 표시용 문자열 AOA */
   SF.sheetToAoa = function (ws) {
     var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true });
     if (!aoa.length) return [['']];
     return SF.normalizeAoa(aoa.map(function (row) { return row.map(function (v) { return v == null ? '' : String(v); }); }));
   };
 
-  SF.readXlsx = function (u8) {
+  /* 원본 타입 보존 경로 — 편집기가 쓰는 AOA (number · Date · boolean 유지) */
+  SF.sheetToRawAoa = function (ws) {
+    var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+    if (!aoa.length) return [['']];
+    var width = 0;
+    for (var i = 0; i < aoa.length; i++) if (aoa[i].length > width) width = aoa[i].length;
+    var out = [];
+    for (var r = 0; r < aoa.length; r++) {
+      var row = aoa[r].slice();
+      while (row.length < width) row.push('');
+      out.push(row.map(function (v) {
+        if (v == null) return '';
+        /* SheetJS 날짜 변환의 밀리초 부동소수 오차를 1초 단위로 정리 */
+        if (v instanceof Date) return new Date(Math.round(v.getTime() / 1000) * 1000);
+        return v;
+      }));
+    }
+    return out;
+  };
+
+  SF.readXlsx = function (u8, opts) {
+    opts = opts || {};
     var wb = XLSX.read(u8, { type: 'array', cellDates: true, cellText: true, dense: false });
     var sheets = wb.SheetNames.map(function (name) {
-      return { name: name, aoa: SF.sheetToAoa(wb.Sheets[name]) };
+      var ws = wb.Sheets[name];
+      var sh = { name: name, aoa: SF.sheetToAoa(ws) };
+      if (opts.raw) sh.rawAoa = SF.sheetToRawAoa(ws);
+      return sh;
     });
     return sheets;
   };
 
-  SF.sheetsToXLSX = function (sheets) {
+  SF.sheetsToXLSX = function (sheets, opts) {
+    opts = opts || {};
     var wb = XLSX.utils.book_new();
     var used = {};
     sheets.forEach(function (sh) {
-      var ws = XLSX.utils.aoa_to_sheet(sh.aoa && sh.aoa.length ? sh.aoa : [['']]);
+      var ws = XLSX.utils.aoa_to_sheet(sh.aoa && sh.aoa.length ? sh.aoa : [['']], opts.cellDates ? { cellDates: true } : undefined);
       XLSX.utils.book_append_sheet(wb, ws, SF.sanitizeSheetName(sh.name, used));
     });
-    var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
+    var wopts = { bookType: 'xlsx', type: 'array', compression: true };
+    if (opts.cellDates) wopts.cellDates = true;
+    var out = XLSX.write(wb, wopts);
     return new Uint8Array(out);
   };
 
-  SF.xlsxBytes = function (sheets) {
-    return SF.sheetsToXLSX(sheets);
+  SF.xlsxBytes = function (sheets, opts) {
+    return SF.sheetsToXLSX(sheets, opts);
   };
 
   SF.isXlsxExt = function (name) {
@@ -440,7 +468,7 @@
       var kind = SF.sniffKind(u8, file.name);
       if (kind === 'xlsx') {
         var sheets;
-        try { sheets = SF.readXlsx(u8); }
+        try { sheets = SF.readXlsx(u8, { raw: !!opts.raw }); }
         catch (e) { throw new Error(SF.t('c.xlsxErr')); }
         return { name: file.name, kind: 'xlsx', bytes: u8, sheets: sheets };
       }

@@ -336,7 +336,18 @@ window.SF_I18N = {
     "ed.statsShown": "표시 행",
     "ed.statsEdited": "수정한 셀",
     "ed.editCell": "셀을 수정했습니다.",
-    "ed.sampleSheet": "edited_table"
+    "ed.sampleSheet": "edited_table",
+    "ed.pageInfo": "{page} / {pages} 페이지 · 전체 {total}행",
+    "ed.capPage": "전체 {total}행 중 {from}–{to}행 표시",
+    "ed.sheetChanged": "{name} 시트로 전환했습니다.",
+    "ed.undoDone": "실행 취소했습니다.",
+    "ed.redoDone": "다시 실행했습니다.",
+    "ed.rowAdded": "빈 행을 추가했습니다.",
+    "ed.rowDeleted": "행을 삭제했습니다.",
+    "ed.delRow": "행 삭제",
+    "ed.delRowN": "{n}행 삭제",
+    "ed.infoSheet": "시트",
+    "ed.saveWarnNote": "표 뷰어·빠른 수정 전용 — 순수 셀 값만 다루며 수식·서식·열 너비·병합·차트·다른 시트는 유지되지 않고, 현재 시트만 새 파일로 저장됩니다."
   },
   "en": {
     "locale": "en-US",
@@ -674,7 +685,18 @@ window.SF_I18N = {
     "ed.statsShown": "Shown rows",
     "ed.statsEdited": "Edited cells",
     "ed.editCell": "Cell updated.",
-    "ed.sampleSheet": "edited_table"
+    "ed.sampleSheet": "edited_table",
+    "ed.pageInfo": "Page {page} / {pages} · {total} rows",
+    "ed.capPage": "Showing rows {from}–{to} of {total}",
+    "ed.sheetChanged": "Switched to the {name} sheet.",
+    "ed.undoDone": "Undone.",
+    "ed.redoDone": "Redone.",
+    "ed.rowAdded": "Added an empty row.",
+    "ed.rowDeleted": "Deleted the row.",
+    "ed.delRow": "Delete row",
+    "ed.delRowN": "Delete row {n}",
+    "ed.infoSheet": "Sheet",
+    "ed.saveWarnNote": "Table viewer & quick editor only — only raw cell values are handled; formulas, formatting, column widths, merged cells, charts and other sheets are not preserved, and only the current sheet is saved to a new file."
   },
   "ja": {
     "locale": "ja-JP",
@@ -1012,6 +1034,17 @@ window.SF_I18N = {
     "ed.statsShown": "表示行",
     "ed.statsEdited": "編集したセル",
     "ed.editCell": "セルを編集しました。",
-    "ed.sampleSheet": "edited_table"
+    "ed.sampleSheet": "edited_table",
+    "ed.pageInfo": "{page} / {pages} ページ · 全体 {total} 行",
+    "ed.capPage": "全体 {total} 行のうち {from}–{to} 行を表示",
+    "ed.sheetChanged": "「{name}」シートに切り替えました。",
+    "ed.undoDone": "元に戻しました。",
+    "ed.redoDone": "やり直しました。",
+    "ed.rowAdded": "空の行を追加しました。",
+    "ed.rowDeleted": "行を削除しました。",
+    "ed.delRow": "行を削除",
+    "ed.delRowN": "{n} 行目を削除",
+    "ed.infoSheet": "シート",
+    "ed.saveWarnNote": "表ビューアー・かんたん編集専用 — セルの値のみを扱い、数式・書式・列幅・結合セル・グラフ・他のシートは保持されず、現在のシートだけが新しいファイルに保存されます。"
   }
 };

@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -75,7 +75,7 @@
     <h2>왜 만들었나요</h2>
     <p>회사 매출표, 고객 명단, 인사 자료처럼 민감한 Excel·CSV 파일은 보안 때문에 AI 챗봇이나 외부 변환 사이트에 올리기 어렵습니다. SheetFeather는 파일이 기기 밖으로 나가지 않는 <b>브라우저 로컬 처리</b>만으로 실무에서 가장 자주 쓰는 표 작업 9가지를 제공합니다. 파일 없이 표를 붙여넣거나 샘플 데이터로 바로 써 볼 수도 있습니다.</p>
     <h2>제공 도구 9종</h2>
-    <ul><li><a href="csv-excel.html">CSV ↔ Excel 변환</a> — CSV를 Excel(XLSX)로, Excel 시트를 CSV로 — 구분자·인코딩·시트 선택 · 붙여넣기 지원</li><li><a href="to-json-md.html">Excel/CSV → JSON · Markdown · HTML · SQL</a> — Excel·CSV 표를 JSON·JSON Lines·Markdown·HTML Table·SQL INSERT로 — 미리보기·복사·저장</li><li><a href="encoding-fix.html">CSV 인코딩 복구</a> — 깨진 한글·일본어 CSV 복구 — UTF-8 / EUC-KR / Shift-JIS 자동 감지 및 변환</li><li><a href="merge.html">엑셀·CSV 합치기</a> — 여러 Excel/CSV 파일·시트를 하나로 — 아래로 이어붙이기 또는 시트별로 묶기</li><li><a href="split.html">엑셀·CSV 쪼개기</a> — N행 단위 또는 컬럼 값 기준으로 파일 나누기 → ZIP 일괄 다운로드</li><li><a href="dedupe.html">중복 행 제거 · 데이터 정리</a> — 중복 행 제거(특정 컬럼 기준 가능) + 빈 행·빈 열·앞뒤 공백 일괄 정리 · 붙여넣기 지원</li><li><a href="masking.html">개인정보 일괄 마스킹</a> — 이름·전화·이메일·주민/사업자/계좌번호 자동 탐지 마스킹 또는 열 전체 가림 · 붙여넣기 지원</li><li><a href="diff.html">두 엑셀·CSV 비교 (Diff)</a> — 두 파일을 비교해 추가·삭제·수정된 행을 색으로 표시하고 차이점 보고서 저장</li><li><a href="editor.html">온라인 표 뷰어 · 빠른 편집기</a> — 표를 붙여넣거나 올려 셀 편집·컬럼 정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제 → XLSX/CSV 저장</li></ul>
+    <ul><li><a href="csv-excel.html">CSV ↔ Excel 변환</a> — CSV를 Excel(XLSX)로, Excel 시트를 CSV로 — 구분자·인코딩·시트 선택 · 붙여넣기 지원</li><li><a href="to-json-md.html">Excel/CSV → JSON · Markdown · HTML · SQL</a> — Excel·CSV 표를 JSON·JSON Lines·Markdown·HTML Table·SQL INSERT로 — 미리보기·복사·저장</li><li><a href="encoding-fix.html">CSV 인코딩 복구</a> — 깨진 한글·일본어 CSV 복구 — UTF-8 / EUC-KR / Shift-JIS 자동 감지 및 변환</li><li><a href="merge.html">엑셀·CSV 합치기</a> — 여러 Excel/CSV 파일·시트를 하나로 — 아래로 이어붙이기 또는 시트별로 묶기</li><li><a href="split.html">엑셀·CSV 쪼개기</a> — N행 단위 또는 컬럼 값 기준으로 파일 나누기 → ZIP 일괄 다운로드</li><li><a href="dedupe.html">중복 행 제거 · 데이터 정리</a> — 중복 행 제거(특정 컬럼 기준 가능) + 빈 행·빈 열·앞뒤 공백 일괄 정리 · 붙여넣기 지원</li><li><a href="masking.html">개인정보 일괄 마스킹</a> — 이름·전화·이메일·주민/사업자/계좌번호 자동 탐지 마스킹 또는 열 전체 가림 · 붙여넣기 지원</li><li><a href="diff.html">두 엑셀·CSV 비교 (Diff)</a> — 두 파일을 비교해 추가·삭제·수정된 행을 색으로 표시하고 차이점 보고서 저장</li><li><a href="editor.html">온라인 표 뷰어 · 빠른 편집기</a> — 표를 붙여넣거나 올려 셀 편집·컬럼 정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제·행 추가/삭제·실행 취소 → XLSX/CSV 저장</li></ul>
     <h2>어떻게 동작하나요</h2>
     <p>사이트에 함께 들어 있는 <b>SheetJS(xlsx)</b>, <b>PapaParse</b>, <b>fflate</b> 라이브러리로 파일을 브라우저 메모리 안에서 읽고 처리합니다. 서버로 파일을 보내는 코드가 없고, 페이지의 CSP(Content-Security-Policy)도 <code>connect-src 'none'</code>으로 외부 통신을 막아 두었습니다. 한 번 페이지를 연 뒤에는 인터넷 연결이 없어도 도구가 동작합니다.</p>
     <h2>다국어</h2>

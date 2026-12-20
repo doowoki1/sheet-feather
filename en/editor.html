@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-ToyJu4mU35Xy1rzHjUBmSxbbg6+en7sJ8Tcp2k+yc7Y=&#x27; &#x27;sha256-gMoqOccNtECJd9WsE8XJSXu1HGkVgbKZjm2J9/HIM6s=&#x27; &#x27;sha256-+H6YXdqZMNcGa2IE/r67jVGH+VAsNMPt4ubm/PpY7Eg=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-ToyJu4mU35Xy1rzHjUBmSxbbg6+en7sJ8Tcp2k+yc7Y=&#x27; &#x27;sha256-SAEv+07pQgaNQHj5d7x2VOyfEuxrzNSiqyOZE5teVtI=&#x27; &#x27;sha256-+H6YXdqZMNcGa2IE/r67jVGH+VAsNMPt4ubm/PpY7Eg=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Online Table Viewer &amp; Quick Editor — paste, sort, filter, find &amp; replace | SheetFeather</title>
 <meta name="description" content="Paste or upload a CSV or Excel table, edit cells right in your browser, sort columns, filter in real time, find and replace, transpose rows and columns, delete columns and save as XLSX or CSV — all locally, with no upload.">
@@ -32,7 +32,7 @@
 <meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=2">
+<link rel="stylesheet" href="../assets/style.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -99,7 +99,23 @@
       "name": "What formats can I save?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). Everything runs inside your browser."
+        "text": "Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). For a multi-sheet workbook only the currently selected sheet is saved to the new file, keeping its original sheet name. Everything runs inside your browser."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are formulas and formatting preserved?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. This is a table viewer and quick editor that handles raw cell values only. Formulas are converted to their calculated values, and formatting, column widths, merged cells, charts and other sheets are not preserved. Numeric, date and boolean cell types in unchanged cells are kept as they are."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I edit a table with more than 500 rows?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Rows are paged 100 at a time, so the Previous/Next buttons let you open and edit rows past 501 too. Cell edits, row add/delete, column delete, find & replace, sorting and transpose can be undone with Ctrl+Z and redone with Ctrl+Y."
       }
     }
   ]
@@ -144,7 +160,7 @@
   <div class="page-head">
     <p class="crumbs"><a href="./">SheetFeather</a> › <span>Online Table Viewer &amp; Quick Editor</span></p>
     <h1>Online Table Viewer &amp; Quick Editor</h1>
-    <p class="lead">Upload a CSV or Excel file, or paste a table straight from Excel or Google Sheets, and edit it in your browser. Click any cell to change its value, sort columns ascending or descending, filter rows as you type, run find and replace with a case option, transpose rows and columns, delete columns, then save as XLSX or CSV. Nothing is uploaded.</p>
+    <p class="lead">Upload a CSV or Excel file, or paste a table straight from Excel or Google Sheets, and edit it in your browser. Click any cell to change its value, sort columns ascending or descending, filter rows as you type, run find and replace with a case option, transpose rows and columns, delete columns, add or delete rows and undo (Ctrl+Z), then save as XLSX or CSV. Pick a sheet in multi-sheet workbooks, and page through large tables 100 rows at a time. Nothing is uploaded.</p>
     <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Files are never sent to a server and are processed only inside this browser.</p>
   </div>
   <div class="tool-layout">
@@ -169,11 +185,13 @@
   <div class="field"><span class="field-label">Save</span>
     <button class="btn btn-primary btn-block" id="save-xlsx" type="button" disabled>Save as XLSX</button>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>Save as CSV</button>
+    <p class="note ed-save-warn">Table viewer &amp; quick editor only — formulas (converted to calculated values), formatting, column widths, merged cells, charts and other sheets are not preserved; saving writes only the currently selected sheet to a new file.</p>
   </div>
   <div class="field"><button class="btn btn-ghost btn-sm btn-block" id="reset-btn" type="button" disabled>Reset to original</button></div>
 </div>
     </aside>
     <section class="stack">
+<div class="notice ed-warn" id="editor-warn" role="note"><b>Table viewer &amp; quick editor only:</b> only raw cell values are handled — formulas (converted to calculated values), formatting, column widths, merged cells, charts and other sheets are not preserved. Saving writes only the currently selected sheet to a new file.</div>
 <div class="panel" id="drop-panel">
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="Drop a CSV or Excel file to edit">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
@@ -196,8 +214,22 @@
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="panel" id="editor-panel" hidden>
   <div class="editor-head"><div class="file-row"><span class="file-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span><div class="file-meta"><div class="file-name" id="file-name">-</div><div class="file-sub" id="file-meta">-</div></div></div><span class="editor-meta" id="editor-meta">-</span></div>
+  <div class="field ed-sheet-field" id="sheet-field" hidden><label class="field-label" for="sheet-select">Sheet</label>
+    <select class="select" id="sheet-select"><option>Upload a file first</option></select></div>
   <dl class="info-grid" id="info-grid"></dl>
-  <p class="note ed-hint">Click any cell to edit. Press Enter to move down a cell and Tab to move right.</p>
+  <p class="note ed-hint">Click any cell to edit. Press Enter to move down a cell and Tab to move right. Ctrl+Z / Ctrl+Y undo and redo.</p>
+  <div class="ed-toolbar">
+    <div class="btn-row ed-actions">
+      <button class="btn btn-ghost btn-sm" id="undo-btn" type="button" disabled>↶ Undo</button>
+      <button class="btn btn-ghost btn-sm" id="redo-btn" type="button" disabled>↷ Redo</button>
+      <button class="btn btn-ghost btn-sm" id="add-row-btn" type="button">+ Add row</button>
+    </div>
+    <div class="btn-row ed-pager">
+      <button class="btn btn-ghost btn-sm" id="page-prev" type="button" disabled>Previous</button>
+      <span class="ed-page-info" id="page-info"></span>
+      <button class="btn btn-ghost btn-sm" id="page-next" type="button" disabled>Next</button>
+    </div>
+  </div>
   <div class="grid-scroll ed-scroll" id="editor-grid" role="region" aria-label="Table to edit" tabindex="0"></div>
   <p class="grid-cap" id="editor-cap">Open a table to see it here.</p>
 </section>
@@ -214,7 +246,7 @@
   </div>
 <section class="section steps">
 <h2>How to use</h2>
-<ol><li>Upload a CSV/Excel file, or paste a table copied from Excel or Google Sheets into the paste box (Ctrl+V).</li><li>Click a cell to edit it, click a column name to sort, or type in the search box to filter rows.</li><li>Refine the table with find &amp; replace, transpose or delete columns, then save it as XLSX or CSV.</li></ol>
+<ol><li>Upload a CSV/Excel file, or paste a table copied from Excel or Google Sheets into the paste box (Ctrl+V). For a multi-sheet workbook, choose the sheet to edit in the sheet selector.</li><li>Click a cell to edit it, click a column name to sort, or type in the search box to filter rows. You can also undo/redo (Ctrl+Z / Ctrl+Y), add or delete rows, and move between pages.</li><li>Refine the table with find &amp; replace, transpose or delete columns, then save it as XLSX or CSV. Only the current sheet is saved and formulas or formatting are not preserved.</li></ol>
 </section>
 <section class="section">
 <h2>Frequently asked questions — Online Table Viewer &amp; Quick Editor</h2>
@@ -223,7 +255,9 @@
 <details><summary>Does editing change the original file?</summary><p>No. Files are edited in browser memory only and your original stays untouched. Save the result as a new XLSX or CSV file.</p></details>
 <details><summary>How do sorting, filtering and find &amp; replace work?</summary><p>Click a column name to cycle ascending → descending → original order. Typing in the search box filters rows instantly, and find &amp; replace has a case-sensitive option.</p></details>
 <details><summary>Can I transpose or delete columns?</summary><p>Yes. Transpose swaps rows and columns, and you can delete a column with the ✕ in its header or delete several checked columns at once.</p></details>
-<details><summary>What formats can I save?</summary><p>Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). Everything runs inside your browser.</p></details>
+<details><summary>What formats can I save?</summary><p>Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). For a multi-sheet workbook only the currently selected sheet is saved to the new file, keeping its original sheet name. Everything runs inside your browser.</p></details>
+<details><summary>Are formulas and formatting preserved?</summary><p>No. This is a table viewer and quick editor that handles raw cell values only. Formulas are converted to their calculated values, and formatting, column widths, merged cells, charts and other sheets are not preserved. Numeric, date and boolean cell types in unchanged cells are kept as they are.</p></details>
+<details><summary>Can I edit a table with more than 500 rows?</summary><p>Yes. Rows are paged 100 at a time, so the Previous/Next buttons let you open and edit rows past 501 too. Cell edits, row add/delete, column delete, find &amp; replace, sorting and transpose can be undone with Ctrl+Z and redone with Ctrl+Y.</p></details>
 </div>
 </section>
 <section class="home-sec">

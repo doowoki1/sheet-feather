@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-4N2Uf5ogI/EOd5GAdjt2miv5Edb5iewJojfcwfEar8E=&#x27; &#x27;sha256-GWJ4H4mzstoHGxKb26rA2DjoixRWGb/CPnpEzMxkQrA=&#x27; &#x27;sha256-2hbYzwQaMpGIJo7Vb3y/JviHcIR0QQMUBY9x3lqQZGY=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-4N2Uf5ogI/EOd5GAdjt2miv5Edb5iewJojfcwfEar8E=&#x27; &#x27;sha256-TjJYcvpYZON7FEO2LnDuf35T8BmPfEeq1dJW5g6fRfw=&#x27; &#x27;sha256-2hbYzwQaMpGIJo7Vb3y/JviHcIR0QQMUBY9x3lqQZGY=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>온라인 표 뷰어 · 빠른 편집기 — 붙여넣기·정렬·필터·찾기 바꾸기 | SheetFeather</title>
 <meta name="description" content="CSV·Excel 표를 붙여넣거나 올려 브라우저에서 바로 셀을 편집하고, 컬럼 정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제 후 XLSX·CSV로 저장합니다. 서버 전송 없이 브라우저에서만 처리.">
@@ -32,7 +32,7 @@
 <meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -99,7 +99,23 @@
       "name": "편집한 표는 어떤 형식으로 저장되나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "XLSX(Excel 통합 문서) 또는 CSV(UTF-8 BOM) 중 골라 바로 내려받습니다. 모든 처리는 브라우저 안에서만 이루어집니다."
+        "text": "XLSX(Excel 통합 문서) 또는 CSV(UTF-8 BOM) 중 골라 바로 내려받습니다. 다중 시트 Excel 파일은 현재 선택한 시트만 원래 시트 이름 그대로 새 파일에 저장됩니다. 모든 처리는 브라우저 안에서만 이루어집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "수식·서식도 그대로 유지되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 표 뷰어·빠른 수정 전용으로 순수 셀 값만 다룹니다. 수식은 계산값으로 변환되고 서식·열 너비·병합·차트·다른 시트는 유지되지 않습니다. 대신 수정하지 않은 셀의 숫자·날짜·불리언 타입은 그대로 유지되어 저장됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "행이 500개 넘게 많은 표도 편집할 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 100행 단위 페이지로 나누어 이전·다음 버튼으로 501행 이후도 그대로 열어보고 편집할 수 있습니다. 셀 수정·행 추가/삭제·열 삭제·찾기 바꾸기·정렬·행열 뒤집기는 실행 취소(Ctrl+Z)와 다시 실행(Ctrl+Y)으로 되돌릴 수 있습니다."
       }
     }
   ]
@@ -144,7 +160,7 @@
   <div class="page-head">
     <p class="crumbs"><a href="./">SheetFeather</a> › <span>온라인 표 뷰어 · 빠른 편집기</span></p>
     <h1>온라인 표 뷰어 · 빠른 편집기</h1>
-    <p class="lead">CSV·Excel 파일을 올리거나 엑셀·구글시트 표를 그대로 붙여넣어 브라우저에서 바로 편집합니다. 셀을 클릭해 값을 고치고, 컬럼을 오름·내림차순으로 정렬하고, 실시간 검색으로 행을 걸러 내고, 찾기 및 바꾸기·행열 뒤집기(Transpose)·열 삭제를 한 화면에서 처리한 뒤 XLSX 또는 CSV로 저장합니다. 표는 서버로 전송되지 않습니다.</p>
+    <p class="lead">CSV·Excel 파일을 올리거나 엑셀·구글시트 표를 그대로 붙여넣어 브라우저에서 바로 편집합니다. 셀을 클릭해 값을 고치고, 컬럼을 오름·내림차순으로 정렬하고, 실시간 검색으로 행을 걸러 내고, 찾기 및 바꾸기·행열 뒤집기(Transpose)·열 삭제·행 추가/삭제·실행 취소(Ctrl+Z)를 한 화면에서 처리한 뒤 XLSX 또는 CSV로 저장합니다. 시트가 여러 개인 Excel 파일은 시트를 골라 편집하고, 100행 단위 페이지로 큰 표도 끝까지 열어볼 수 있습니다. 표는 서버로 전송되지 않습니다.</p>
     <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다.</p>
   </div>
   <div class="tool-layout">
@@ -169,11 +185,13 @@
   <div class="field"><span class="field-label">저장</span>
     <button class="btn btn-primary btn-block" id="save-xlsx" type="button" disabled>XLSX로 저장</button>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>CSV로 저장</button>
+    <p class="note ed-save-warn">표 뷰어·빠른 수정 전용 — 수식(계산값으로 변환)·서식·열 너비·병합·차트·다른 시트는 유지되지 않으며, 저장 시 현재 선택한 시트만 새 파일로 저장됩니다.</p>
   </div>
   <div class="field"><button class="btn btn-ghost btn-sm btn-block" id="reset-btn" type="button" disabled>처음 상태로 되돌리기</button></div>
 </div>
     </aside>
     <section class="stack">
+<div class="notice ed-warn" id="editor-warn" role="note"><b>표 뷰어·빠른 수정 전용:</b> 순수 셀 값만 다루며 수식(계산값으로 변환)·서식·열 너비·병합·차트·다른 시트는 유지되지 않습니다. 저장 시 현재 선택한 이 시트만 새 파일로 저장됩니다.</div>
 <div class="panel" id="drop-panel">
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="편집할 CSV·Excel 파일을 끌어다 놓으세요">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
@@ -196,8 +214,22 @@
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="panel" id="editor-panel" hidden>
   <div class="editor-head"><div class="file-row"><span class="file-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span><div class="file-meta"><div class="file-name" id="file-name">-</div><div class="file-sub" id="file-meta">-</div></div></div><span class="editor-meta" id="editor-meta">-</span></div>
+  <div class="field ed-sheet-field" id="sheet-field" hidden><label class="field-label" for="sheet-select">시트 선택</label>
+    <select class="select" id="sheet-select"><option>파일을 먼저 올려 주세요</option></select></div>
   <dl class="info-grid" id="info-grid"></dl>
-  <p class="note ed-hint">셀을 클릭해 바로 입력하세요. Enter를 누르면 아래 셀, Tab을 누르면 오른쪽 셀로 이동합니다.</p>
+  <p class="note ed-hint">셀을 클릭해 바로 입력하세요. Enter를 누르면 아래 셀, Tab을 누르면 오른쪽 셀로 이동합니다. Ctrl+Z / Ctrl+Y로 실행 취소·다시 실행합니다.</p>
+  <div class="ed-toolbar">
+    <div class="btn-row ed-actions">
+      <button class="btn btn-ghost btn-sm" id="undo-btn" type="button" disabled>↶ 실행 취소</button>
+      <button class="btn btn-ghost btn-sm" id="redo-btn" type="button" disabled>↷ 다시 실행</button>
+      <button class="btn btn-ghost btn-sm" id="add-row-btn" type="button">＋ 행 추가</button>
+    </div>
+    <div class="btn-row ed-pager">
+      <button class="btn btn-ghost btn-sm" id="page-prev" type="button" disabled>이전</button>
+      <span class="ed-page-info" id="page-info"></span>
+      <button class="btn btn-ghost btn-sm" id="page-next" type="button" disabled>다음</button>
+    </div>
+  </div>
   <div class="grid-scroll ed-scroll" id="editor-grid" role="region" aria-label="편집할 표" tabindex="0"></div>
   <p class="grid-cap" id="editor-cap">표를 열면 여기에 표시됩니다.</p>
 </section>
@@ -214,7 +246,7 @@
   </div>
 <section class="section steps">
 <h2>사용법</h2>
-<ol><li>CSV·Excel 파일을 올리거나, 엑셀·구글시트에서 복사한 표를 붙여넣기 상자에 붙여넣으세요(Ctrl+V).</li><li>표가 열리면 셀을 클릭해 값을 고치고, 컬럼 이름을 눌러 정렬하거나 검색창으로 행을 걸러 보세요.</li><li>찾기 및 바꾸기, 행열 뒤집기, 선택한 열 삭제로 표를 다듬은 뒤 XLSX 또는 CSV로 저장하세요.</li></ol>
+<ol><li>CSV·Excel 파일을 올리거나, 엑셀·구글시트에서 복사한 표를 붙여넣기 상자에 붙여넣으세요(Ctrl+V). 시트가 여러 개인 Excel 파일은 시트 선택에서 편집할 시트를 고릅니다.</li><li>표가 열리면 셀을 클릭해 값을 고치고, 컬럼 이름을 눌러 정렬하거나 검색창으로 행을 걸러 보세요. 실행 취소·다시 실행(Ctrl+Z / Ctrl+Y), 행 추가·행 삭제, 페이지 이동도 할 수 있습니다.</li><li>찾기 및 바꾸기, 행열 뒤집기, 선택한 열 삭제로 표를 다듬은 뒤 XLSX 또는 CSV로 저장하세요. 저장 시 현재 시트만 새 파일로 저장되고 수식·서식 등은 유지되지 않습니다.</li></ol>
 </section>
 <section class="section">
 <h2>자주 묻는 질문 — 온라인 표 뷰어 · 빠른 편집기</h2>
@@ -223,7 +255,9 @@
 <details><summary>셀을 고친 뒤 원본 파일이 바뀌나요?</summary><p>아니요. 파일은 브라우저 메모리에서만 편집되고 원본은 그대로 남습니다. 고친 결과는 새 XLSX 또는 CSV 파일로 내려받습니다.</p></details>
 <details><summary>정렬·검색·찾기 바꾸기는 어떻게 쓰나요?</summary><p>컬럼 이름을 누르면 오름차순 → 내림차순 → 원래 순서로 바뀝니다. 검색창에 입력하면 입력하는 즉시 행이 걸러지고, 찾기 및 바꾸기의 대소문자 옵션으로 일치 범위를 정할 수 있습니다.</p></details>
 <details><summary>행열 뒤집기(Transpose)나 열 삭제도 되나요?</summary><p>네. 행열 뒤집기는 행과 열을 서로 바꾸고, 컬럼 머리글의 ✕ 또는 체크박스로 고른 열을 한 번에 삭제할 수 있습니다.</p></details>
-<details><summary>편집한 표는 어떤 형식으로 저장되나요?</summary><p>XLSX(Excel 통합 문서) 또는 CSV(UTF-8 BOM) 중 골라 바로 내려받습니다. 모든 처리는 브라우저 안에서만 이루어집니다.</p></details>
+<details><summary>편집한 표는 어떤 형식으로 저장되나요?</summary><p>XLSX(Excel 통합 문서) 또는 CSV(UTF-8 BOM) 중 골라 바로 내려받습니다. 다중 시트 Excel 파일은 현재 선택한 시트만 원래 시트 이름 그대로 새 파일에 저장됩니다. 모든 처리는 브라우저 안에서만 이루어집니다.</p></details>
+<details><summary>수식·서식도 그대로 유지되나요?</summary><p>아니요. 표 뷰어·빠른 수정 전용으로 순수 셀 값만 다룹니다. 수식은 계산값으로 변환되고 서식·열 너비·병합·차트·다른 시트는 유지되지 않습니다. 대신 수정하지 않은 셀의 숫자·날짜·불리언 타입은 그대로 유지되어 저장됩니다.</p></details>
+<details><summary>행이 500개 넘게 많은 표도 편집할 수 있나요?</summary><p>네. 100행 단위 페이지로 나누어 이전·다음 버튼으로 501행 이후도 그대로 열어보고 편집할 수 있습니다. 셀 수정·행 추가/삭제·열 삭제·찾기 바꾸기·정렬·행열 뒤집기는 실행 취소(Ctrl+Z)와 다시 실행(Ctrl+Y)으로 되돌릴 수 있습니다.</p></details>
 </div>
 </section>
 <section class="home-sec">
