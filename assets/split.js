@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = null;
   var mode = 'rows';
 
@@ -16,22 +17,20 @@
     SF.setChips(['mode-rows', 'mode-col'], m === 'rows' ? 'mode-rows' : 'mode-col');
     $('rows-opts').hidden = m !== 'rows';
     $('col-opts').hidden = m !== 'col';
-    $('format-note').textContent = m === 'rows'
-      ? '한 파일에 들어갈 행 수를 정하면 그 단위로 잘라 여러 파일로 나눕니다.'
-      : '선택한 컬럼의 값이 같은 행끼리 모아 값 이름의 파일로 나눕니다. (예: 부서별 · 지역별)';
+    $('format-note').textContent = m === 'rows' ? t('sp.noteRows') : t('sp.noteCol');
     updateSummary();
   }
 
   function loadFile(file) {
     if (!file) return;
-    SF.setStatus('파일을 읽는 중…', 'busy');
+    SF.setStatus(t('sp.reading'), 'busy');
     SF.readTable(file, {}).then(function (res) {
       state = res;
       state.sheetIdx = 0;
       $('editor-panel').hidden = false;
       $('result-panel').hidden = true;
       $('file-name').textContent = res.name;
-      $('file-meta').textContent = (res.kind === 'csv' ? 'CSV 파일' : 'Excel 파일') + ' · 시트 ' + res.sheets.length + '개';
+      $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
       var sel = $('sheet-select');
       sel.textContent = '';
       res.sheets.forEach(function (sh, i) {
@@ -43,9 +42,9 @@
       $('sheet-field').hidden = res.kind !== 'xlsx';
       $('run-btn').disabled = false;
       refresh();
-      SF.setStatus('파일을 읽었습니다. 분할 방식을 골라 주세요.', 'ok');
+      SF.setStatus(t('sp.readOk'), 'ok');
     }).catch(function (err) {
-      SF.setStatus(err.message || '파일을 읽지 못했습니다.', 'error');
+      SF.setStatus(err.message || t('c.readErr'), 'error');
     });
   }
 
@@ -66,13 +65,13 @@
     var a = aoa();
     var cols = SF.aoaWidth(a);
     SF.infoGrid('info-grid', [
-      ['감지 형식', state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
-      ['시트', state.sheets[state.sheetIdx].name],
-      ['행 × 열', SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
-      ['헤더', $('keep-header').checked ? '첫 줄 사용' : '사용 안 함']
+      [t('sp.detected'), state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
+      [t('sp.sheet'), state.sheets[state.sheetIdx].name],
+      [t('sp.rowsCols'), SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
+      [t('sp.header'), $('keep-header').checked ? t('sp.useFirst') : t('sp.notUsed')]
     ]);
     SF.renderGrid($('preview'), a, { header: $('keep-header').checked, maxRows: 60 });
-    $('preview-cap').textContent = '앞 60행 미리보기 · 전체 ' + SF.fmtNum(a.length) + '행 × ' + SF.fmtNum(cols) + '열';
+    $('preview-cap').textContent = t('sp.previewCap', { rows: SF.fmtNum(a.length), cols: SF.fmtNum(cols) });
 
     var sel = $('split-col');
     var prev = sel.value;
@@ -80,8 +79,8 @@
     for (var c = 0; c < cols; c++) {
       var o = document.createElement('option');
       o.value = String(c);
-      var label = headerRow() && headerRow()[c] ? String(headerRow()[c]).trim() : ('열 ' + (c + 1) + ' (' + SF.colLetter(c) + ')');
-      o.textContent = label + ' · ' + SF.colLetter(c) + '열';
+      var label = headerRow() && headerRow()[c] ? String(headerRow()[c]).trim() : t('c.colN', { n: c + 1 });
+      o.textContent = label + ' · ' + t('sp.colSuffix', { col: SF.colLetter(c) });
       sel.appendChild(o);
     }
     if (prev && Number(prev) < cols) sel.value = prev;
@@ -94,16 +93,16 @@
     if (mode === 'rows') {
       var per = Math.max(1, Math.floor(Number($('rows-per').value) || 1));
       var parts = Math.max(1, Math.ceil(d.length / per));
-      $('rows-summary').innerHTML = '데이터 <b>' + SF.fmtNum(d.length) + '행</b> → <b>' + SF.fmtNum(parts) + '개</b> 파일';
+      $('rows-summary').innerHTML = t('sp.summaryRows', { rows: SF.fmtNum(d.length), parts: SF.fmtNum(parts) });
     } else {
       var ci = Number($('split-col').value) || 0;
       var seen = {};
       var n = 0;
       for (var i = 0; i < d.length; i++) {
-        var v = String(d[i][ci] == null ? '' : d[i][ci]).trim() || '(빈값)';
+        var v = String(d[i][ci] == null ? '' : d[i][ci]).trim() || t('sp.blankVal');
         if (!seen[v]) { seen[v] = true; n++; }
       }
-      $('rows-summary').innerHTML = '컬럼 값 종류 <b>' + SF.fmtNum(n) + '개</b> → 파일 <b>' + SF.fmtNum(n) + '개</b>';
+      $('rows-summary').innerHTML = t('sp.summaryCols', { n: SF.fmtNum(n) });
     }
   }
 
@@ -142,7 +141,7 @@
       var width = SF.aoaWidth(a);
       var header = $('keep-header').checked ? a[0] : null;
       var data = $('keep-header').checked ? a.slice(1) : a;
-      if (!data.length) { SF.setStatus('쪼갤 데이터 행이 없습니다.', 'error'); return; }
+      if (!data.length) { SF.setStatus(t('sp.noData'), 'error'); return; }
       var kind = outKind();
       var ext = kind === 'xlsx' ? '.xlsx' : '.csv';
       var base = SF.sanitizeFileName(SF.baseName(state.name), 'sheet');
@@ -150,7 +149,7 @@
 
       if (mode === 'rows') {
         var per = Math.floor(Number($('rows-per').value));
-        if (!per || per < 1) { SF.setStatus('한 파일당 행 수를 1 이상으로 입력하세요.', 'error'); return; }
+        if (!per || per < 1) { SF.setStatus(t('sp.badRowsPer'), 'error'); return; }
         var total = Math.ceil(data.length / per);
         var pad = Math.max(2, String(total).length);
         for (var i = 0; i < total; i++) {
@@ -161,16 +160,16 @@
         }
       } else {
         var ci = Number($('split-col').value) || 0;
-        if (ci >= width) { SF.setStatus('분할 기준 컬럼을 찾지 못했습니다.', 'error'); return; }
+        if (ci >= width) { SF.setStatus(t('sp.noKeyCol'), 'error'); return; }
         var groups = [], gIndex = {};
         for (var r = 0; r < data.length; r++) {
           var raw = String(data[r][ci] == null ? '' : data[r][ci]).trim();
-          var label = raw || '(빈값)';
+          var label = raw || t('sp.blankVal');
           if (!gIndex[label]) { gIndex[label] = { label: label, rows: [] }; groups.push(gIndex[label]); }
           gIndex[label].rows.push(data[r]);
         }
         if (groups.length > 400) {
-          SF.setStatus('컬럼 값 종류가 ' + SF.fmtNum(groups.length) + '개라 파일이 너무 많아집니다(최대 400개). 기준 컬럼을 바꿔 주세요.', 'error');
+          SF.setStatus(t('sp.tooMany', { n: SF.fmtNum(groups.length) }), 'error');
           return;
         }
         var used = {};
@@ -193,21 +192,26 @@
         var it = document.createElement('div');
         it.className = 'file-chip-item';
         var b = document.createElement('b'); b.textContent = p.name;
-        var s = document.createElement('span'); s.textContent = SF.fmtNum(p.rows.length) + '행';
+        var s = document.createElement('span'); s.textContent = t('sp.rowsSuffix', { n: SF.fmtNum(p.rows.length) });
         it.appendChild(b); it.appendChild(s);
         list.appendChild(it);
       });
 
       SF.setResult({
         bytes: zip, name: zipName, mime: 'application/zip',
-        sub: 'ZIP · 파일 ' + parts.length + '개 · ' + SF.fmtBytes(zip.length),
-        stats: [['생성 파일', parts.length + '개'], ['데이터 행', SF.fmtNum(data.length)], ['형식', kind === 'xlsx' ? 'XLSX' : 'CSV (UTF-8 BOM)'], ['ZIP 크기', SF.fmtBytes(zip.length)]],
-        note: 'ZIP 안에 ' + parts.length + '개 파일이 들어 있습니다. ZIP을 풀면 각 파일을 바로 열 수 있습니다.'
+        sub: t('sp.subZip', { n: parts.length, size: SF.fmtBytes(zip.length) }),
+        stats: [
+          [t('sp.statFiles'), t('sp.filesCount', { n: parts.length })],
+          [t('sp.statRows'), SF.fmtNum(data.length)],
+          [t('sp.statFormat'), kind === 'xlsx' ? 'XLSX' : 'CSV (UTF-8 BOM)'],
+          [t('sp.statSize'), SF.fmtBytes(zip.length)]
+        ],
+        note: t('sp.note', { n: parts.length })
       });
       SF.download(zip, zipName, 'application/zip');
-      SF.setStatus(parts.length + '개 파일로 쪼개 ZIP으로 내려받았습니다.', 'ok');
+      SF.setStatus(t('sp.done', { n: parts.length }), 'ok');
     } catch (err) {
-      SF.setStatus('분할 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('sp.fail', { msg: err.message || err }), 'error');
     }
   });
 

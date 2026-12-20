@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var items = [];
   var mode = 'append';
   var uid = 1;
@@ -19,14 +20,12 @@
     $('sheets-opts').hidden = m !== 'sheets';
     $('out-format').disabled = m !== 'append';
     if (m !== 'append') $('out-format').value = 'xlsx';
-    $('format-note').textContent = m === 'append'
-      ? '모든 표를 하나의 시트로 이어 붙입니다. 헤더를 쓰면 컬럼 이름을 기준으로 서로 다른 파일의 열을 맞춥니다.'
-      : '각 파일(또는 시트)을 별도의 시트로 넣어 Excel 통합 문서 하나로 묶습니다.';
+    $('format-note').textContent = m === 'append' ? t('mg.noteAppend') : t('mg.noteSheets');
     refresh();
   }
 
   function addFiles(files) {
-    SF.setStatus(files.length + '개 파일을 읽는 중…', 'busy');
+    SF.setStatus(t('mg.readingN', { n: files.length }), 'busy');
     var chain = Promise.resolve();
     var okCount = 0, errs = [];
     files.forEach(function (file) {
@@ -38,13 +37,13 @@
           });
           okCount++;
         }).catch(function (err) {
-          errs.push((file.name || '파일') + ': ' + (err.message || '읽기 실패'));
+          errs.push(t('mg.readErr', { name: file.name || t('mg.fileWord'), msg: err.message || t('mg.readFail') }));
         });
       });
     });
     chain.then(function () {
       if (errs.length) SF.setStatus(errs.join(' / '), 'error');
-      else SF.setStatus(okCount + '개 파일을 추가했습니다.', 'ok');
+      else SF.setStatus(t('mg.addedN', { n: okCount }), 'ok');
       renderList();
       refresh();
       $('editor-panel').hidden = items.length === 0;
@@ -67,7 +66,10 @@
       var aoa = it.sheets[it.sheetIdx].aoa;
       var sub = document.createElement('div');
       sub.className = 'row-sub';
-      sub.textContent = (it.kind === 'csv' ? 'CSV' : 'XLSX') + ' · ' + SF.fmtNum(aoa.length) + '행 × ' + SF.fmtNum(SF.aoaWidth(aoa)) + '열 · 시트 ' + it.sheets.length + '개';
+      sub.textContent = t('mg.rowSub', {
+        kind: it.kind === 'csv' ? 'CSV' : 'XLSX',
+        rows: SF.fmtNum(aoa.length), cols: SF.fmtNum(SF.aoaWidth(aoa)), n: it.sheets.length
+      });
       main.appendChild(nm); main.appendChild(sub);
       row.appendChild(main);
       var actions = document.createElement('div');
@@ -75,15 +77,15 @@
       if (it.kind === 'xlsx' && it.sheets.length > 1) {
         var sel = document.createElement('select');
         sel.className = 'select';
-        sel.setAttribute('aria-label', it.name + ' 시트 선택');
+        sel.setAttribute('aria-label', t('mg.sheetAria', { name: it.name }));
         it.sheets.forEach(function (sh, si) {
           var o = document.createElement('option');
           o.value = String(si);
-          o.textContent = sh.name + ' (' + SF.fmtNum(sh.aoa.length) + '행)';
+          o.textContent = t('mg.sheetOpt', { name: sh.name, n: SF.fmtNum(sh.aoa.length) });
           sel.appendChild(o);
         });
         var allOpt = document.createElement('option');
-        allOpt.value = 'all'; allOpt.textContent = '모든 시트 포함';
+        allOpt.value = 'all'; allOpt.textContent = t('mg.allSheets');
         sel.appendChild(allOpt);
         sel.value = it.allSheets ? 'all' : String(it.sheetIdx);
         sel.addEventListener('change', function () {
@@ -96,31 +98,31 @@
       }
       var up = document.createElement('button');
       up.type = 'button'; up.className = 'icon-btn'; up.textContent = '↑';
-      up.setAttribute('aria-label', '위로 이동'); up.disabled = idx === 0;
+      up.setAttribute('aria-label', t('mg.moveUp')); up.disabled = idx === 0;
       up.addEventListener('click', function () { move(idx, -1); });
       var down = document.createElement('button');
       down.type = 'button'; down.className = 'icon-btn'; down.textContent = '↓';
-      down.setAttribute('aria-label', '아래로 이동'); down.disabled = idx === items.length - 1;
+      down.setAttribute('aria-label', t('mg.moveDown')); down.disabled = idx === items.length - 1;
       down.addEventListener('click', function () { move(idx, 1); });
       var rm = document.createElement('button');
       rm.type = 'button'; rm.className = 'icon-btn'; rm.textContent = '✕';
-      rm.setAttribute('aria-label', '목록에서 제거');
+      rm.setAttribute('aria-label', t('mg.remove'));
       rm.addEventListener('click', function () {
         items.splice(idx, 1);
         renderList(); refresh();
-        if (!items.length) { $('editor-panel').hidden = true; $('preview-panel').hidden = true; SF.setStatus('목록이 비었습니다.', ''); }
+        if (!items.length) { $('editor-panel').hidden = true; $('preview-panel').hidden = true; SF.setStatus(t('mg.emptyList'), ''); }
       });
       actions.appendChild(up); actions.appendChild(down); actions.appendChild(rm);
       row.appendChild(actions);
       list.appendChild(row);
     });
-    $('list-total').innerHTML = '파일 <b>' + items.length + '</b>개';
+    $('list-total').innerHTML = t('mg.listTotal', { n: items.length });
   }
 
   function move(idx, dir) {
-    var t = idx + dir;
-    if (t < 0 || t >= items.length) return;
-    var tmp = items[idx]; items[idx] = items[t]; items[t] = tmp;
+    var tv = idx + dir;
+    if (tv < 0 || tv >= items.length) return;
+    var tmp = items[idx]; items[idx] = items[tv]; items[tv] = tmp;
     renderList(); refresh();
   }
 
@@ -176,14 +178,13 @@
         if (start === 1) {
           for (var c = 0; c < hdr.length; c++) {
             var h = String(hdr[c] == null ? '' : hdr[c]).trim();
-            var key = h || ('열 ' + (c + 1));
+            var key = h || t('c.colN', { n: c + 1 });
             if (hIndex[key] === undefined) { hIndex[key] = headers.length; headers.push(key); }
             map.push(hIndex[key]);
           }
         } else {
-          /* 헤더 줄이 비어 있으면 위치 기준 */
           for (var c2 = 0; c2 < SF.aoaWidth(aoa); c2++) {
-            var key2 = '열 ' + (c2 + 1);
+            var key2 = t('c.colN', { n: c2 + 1 });
             if (hIndex[key2] === undefined) { hIndex[key2] = headers.length; headers.push(key2); }
             map.push(hIndex[key2]);
           }
@@ -205,9 +206,10 @@
       }
     });
     var outAoa = [];
+    var srcCol = t('mg.outSrcCol');
     if (useHeader) {
       var headRow = headers.slice();
-      if (addSource) headRow.unshift('출처');
+      if (addSource) headRow.unshift(srcCol);
       outAoa.push(headRow);
       rows.forEach(function (rw) {
         var arr2 = rw.cells.slice();
@@ -215,10 +217,9 @@
         outAoa.push(arr2);
       });
     } else {
-      var headRow2 = null;
       if (addSource) {
-        headRow2 = ['출처'];
-        for (var x = 0; x < maxWidth; x++) headRow2.push('열 ' + (x + 1));
+        var headRow2 = [srcCol];
+        for (var x = 0; x < maxWidth; x++) headRow2.push(t('c.colN', { n: x + 1 }));
         outAoa.push(headRow2);
       }
       rows.forEach(function (rw) {
@@ -245,23 +246,26 @@
       var out = res.sheets[0].aoa;
       if (mode === 'sheets') {
         SF.infoGrid('info-grid', [
-          ['파일', items.length + '개'], ['결과 시트', res.sheets.length + '개'],
-          ['전체 행', SF.fmtNum(res.stats.rows)]
+          [t('mg.infoFiles'), t('mg.sheetsN', { n: items.length })],
+          [t('mg.infoResultSheets'), t('mg.sheetsN', { n: res.sheets.length })],
+          [t('mg.infoTotalRows'), SF.fmtNum(res.stats.rows)]
         ]);
-        var names = res.sheets.map(function (s) { return s.name + ' (' + SF.fmtNum(s.aoa.length) + '행)'; });
-        $('preview-cap').textContent = '생성될 시트: ' + names.join(' · ');
+        var names = res.sheets.map(function (s) { return t('mg.sheetNameRows', { name: s.name, n: SF.fmtNum(s.aoa.length) }); });
+        $('preview-cap').textContent = t('mg.previewCapSheets', { names: names.join(' · ') });
         SF.renderGrid($('preview'), res.sheets.length ? res.sheets[0].aoa : [['']], { header: false, maxRows: 40 });
       } else {
         SF.infoGrid('info-grid', [
-          ['파일', items.length + '개'], ['합친 표', res.stats.sources + '개'],
-          ['행', SF.fmtNum(res.stats.rows)], ['열', SF.fmtNum(res.stats.cols)],
-          ['건너뛴 빈 행', SF.fmtNum(res.stats.skipped)]
+          [t('mg.infoFiles'), t('mg.filesN', { n: items.length })],
+          [t('mg.infoTables'), t('mg.filesN', { n: res.stats.sources })],
+          [t('mg.infoRows'), SF.fmtNum(res.stats.rows)],
+          [t('mg.infoCols'), SF.fmtNum(res.stats.cols)],
+          [t('mg.infoSkipped'), SF.fmtNum(res.stats.skipped)]
         ]);
         SF.renderGrid($('preview'), out, { header: $('use-header').checked || $('add-source').checked, maxRows: 60 });
-        $('preview-cap').textContent = '합쳐진 결과 앞 60행 미리보기 · 전체 ' + SF.fmtNum(out.length) + '행 × ' + SF.fmtNum(SF.aoaWidth(out)) + '열';
+        $('preview-cap').textContent = t('mg.previewCap', { rows: SF.fmtNum(out.length), cols: SF.fmtNum(SF.aoaWidth(out)) });
       }
     } catch (err) {
-      SF.setStatus('미리보기를 만들지 못했습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('mg.previewErr', { msg: err.message || err }), 'error');
     }
   }
 
@@ -279,22 +283,27 @@
         bytes = SF.xlsxBytes(res.sheets);
         name = base + '.xlsx';
         mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-        sub = 'Excel 통합 문서 (.xlsx) · 시트 ' + res.sheets.length + '개 · ' + SF.fmtBytes(bytes.length);
+        sub = t('mg.subXlsx', { n: res.sheets.length, size: SF.fmtBytes(bytes.length) });
       } else {
         bytes = SF.csvBytes(res.sheets[0].aoa, { delimiter: ',', bom: true });
         name = base + '.csv';
         mime = 'text/csv';
-        sub = 'CSV (UTF-8 BOM) · ' + SF.fmtBytes(bytes.length);
+        sub = t('mg.subCsv', { size: SF.fmtBytes(bytes.length) });
       }
       SF.setResult({
         bytes: bytes, name: name, mime: mime, sub: sub,
-        stats: [['파일', items.length + '개'], ['합친 표', res.stats.sources + '개'], ['행', SF.fmtNum(res.stats.rows)], ['열', SF.fmtNum(res.stats.cols || SF.aoaWidth(res.sheets[0].aoa))]],
-        note: res.stats.skipped ? '빈 행 ' + SF.fmtNum(res.stats.skipped) + '개를 건너뛰었습니다.' : '모든 표를 합쳤습니다.'
+        stats: [
+          [t('mg.infoFiles'), t('mg.filesN', { n: items.length })],
+          [t('mg.infoTables'), t('mg.filesN', { n: res.stats.sources })],
+          [t('mg.infoRows'), SF.fmtNum(res.stats.rows)],
+          [t('mg.infoCols'), SF.fmtNum(res.stats.cols || SF.aoaWidth(res.sheets[0].aoa))]
+        ],
+        note: res.stats.skipped ? t('mg.noteSkipped', { n: SF.fmtNum(res.stats.skipped) }) : t('mg.noteAll')
       });
       SF.download(bytes, name, mime);
-      SF.setStatus('파일을 합쳐 다운로드했습니다.', 'ok');
+      SF.setStatus(t('mg.done'), 'ok');
     } catch (err) {
-      SF.setStatus('합치는 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('mg.fail', { msg: err.message || err }), 'error');
     }
   });
 

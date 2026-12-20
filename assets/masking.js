@@ -2,13 +2,12 @@
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = null;
   var colTypes = {}; /* colIndex -> 'auto' | 'none' | 'name' | ... */
 
-  var TYPE_LABELS = {
-    auto: '자동 감지', none: '마스킹 안 함', name: '이름', phone: '전화번호', email: '이메일',
-    rrn: '주민등록번호', biz: '사업자등록번호', account: '계좌번호', card: '카드번호', full: '전체 가림 (*)'
-  };
+  var TYPE_KEYS = ['auto', 'none', 'name', 'phone', 'email', 'rrn', 'biz', 'account', 'card', 'full'];
+  function typeLabel(k) { return t('mk.type_' + k); }
   var NAME_HEADER = /(^|[\s_(\[])(이름|성명|실명|고객명|담당자|신청자|수령인|예금주|name|fullname|氏名|名前|担当|お名前)([\s_)\]]|$)|이름|성명|氏名|お名前/i;
   var NAME_EXCLUDE = /회사|상품|제품|파일|브랜드|부서|거래처|company|product|file|brand|item|shop|store/i;
 
@@ -24,33 +23,48 @@
 
   SF.bindDrop($('drop'), $('file-input'), function (files) { loadFile(files[0]); }, { multiple: false });
   SF.bindRedownload();
+  SF.bindPasteAndSample('masking', loadText);
+
+  function applyState(res) {
+    state = res;
+    state.sheetIdx = 0;
+    colTypes = {};
+    $('editor-panel').hidden = false;
+    $('result-panel').hidden = true;
+    $('file-name').textContent = res.name;
+    $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
+    var sel = $('sheet-select');
+    sel.textContent = '';
+    res.sheets.forEach(function (sh, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = sh.name;
+      sel.appendChild(o);
+    });
+    sel.value = '0';
+    $('sheet-field').hidden = res.kind !== 'xlsx';
+    $('run-btn').disabled = false;
+    refresh();
+  }
 
   function loadFile(file) {
     if (!file) return;
-    SF.setStatus('파일을 읽는 중…', 'busy');
+    SF.setStatus(t('mk.reading'), 'busy');
     SF.readTable(file, {}).then(function (res) {
-      state = res;
-      state.sheetIdx = 0;
-      colTypes = {};
-      $('editor-panel').hidden = false;
-      $('result-panel').hidden = true;
-      $('file-name').textContent = res.name;
-      $('file-meta').textContent = (res.kind === 'csv' ? 'CSV 파일' : 'Excel 파일') + ' · 시트 ' + res.sheets.length + '개';
-      var sel = $('sheet-select');
-      sel.textContent = '';
-      res.sheets.forEach(function (sh, i) {
-        var o = document.createElement('option');
-        o.value = String(i); o.textContent = sh.name;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
-      $('sheet-field').hidden = res.kind !== 'xlsx';
-      $('run-btn').disabled = false;
-      refresh();
-      SF.setStatus('파일을 읽었습니다. 열별 마스킹 방식을 고르고 실행하세요.', 'ok');
+      res.file = file;
+      applyState(res);
+      SF.setStatus(t('mk.readOk'), 'ok');
     }).catch(function (err) {
-      SF.setStatus(err.message || '파일을 읽지 못했습니다.', 'error');
+      SF.setStatus(err.message || t('c.readErr'), 'error');
     });
+  }
+
+  function loadText(text, name) {
+    try {
+      applyState(SF.tableFromText(text, name));
+      SF.setStatus(t('mk.readOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
   }
 
   function aoa() { return state.sheets[state.sheetIdx].aoa; }
@@ -60,13 +74,13 @@
     var a = aoa();
     var cols = SF.aoaWidth(a);
     SF.infoGrid('info-grid', [
-      ['감지 형식', state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
-      ['시트', state.sheets[state.sheetIdx].name],
-      ['행 × 열', SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
-      ['보기 기준', '첫 줄을 컬럼 이름으로 사용']
+      [t('mk.detected'), state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
+      [t('mk.sheet'), state.sheets[state.sheetIdx].name],
+      [t('mk.rowsCols'), SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
+      [t('mk.viewBasis'), t('mk.viewBasisVal')]
     ]);
     SF.renderGrid($('preview'), a, { header: true, maxRows: 40 });
-    $('preview-cap').textContent = '원본 앞 40행 미리보기 · 전체 ' + SF.fmtNum(a.length) + '행 × ' + SF.fmtNum(cols) + '열';
+    $('preview-cap').textContent = t('mk.previewCap', { rows: SF.fmtNum(a.length), cols: SF.fmtNum(cols) });
     buildColConfig(a, cols);
   }
 
@@ -75,7 +89,7 @@
     box.textContent = '';
     var header = a[0] || [];
     for (var c = 0; c < cols; c++) {
-      var hname = header[c] != null && String(header[c]).trim() !== '' ? String(header[c]).trim() : ('열 ' + (c + 1));
+      var hname = header[c] != null && String(header[c]).trim() !== '' ? String(header[c]).trim() : t('c.colN', { n: c + 1 });
       var sample = '';
       for (var r = 1; r < Math.min(a.length, 6); r++) {
         if (a[r] && a[r][c] != null && String(a[r][c]).trim() !== '') { sample = String(a[r][c]).trim(); break; }
@@ -86,21 +100,24 @@
       nm.className = 'col-config-name';
       nm.textContent = hname;
       var sm = document.createElement('small');
-      sm.textContent = SF.colLetter(c) + '열 · 예: ' + (sample.length > 22 ? sample.slice(0, 22) + '…' : (sample || '빈 열'));
+      sm.textContent = t('mk.colSample', {
+        col: SF.colLetter(c),
+        sample: sample.length > 22 ? sample.slice(0, 22) + '…' : (sample || t('mk.emptyCol'))
+      });
       nm.appendChild(sm);
       var sel = document.createElement('select');
       sel.className = 'select';
       sel.setAttribute('data-col', String(c));
-      sel.setAttribute('aria-label', hname + ' 마스킹 방식');
-      Object.keys(TYPE_LABELS).forEach(function (k) {
+      sel.setAttribute('aria-label', t('mk.colAria', { name: hname }));
+      TYPE_KEYS.forEach(function (k) {
         var o = document.createElement('option');
-        o.value = k; o.textContent = TYPE_LABELS[k];
+        o.value = k; o.textContent = typeLabel(k);
         sel.appendChild(o);
       });
       sel.value = colTypes[c] || 'auto';
       sel.addEventListener('change', function (e) {
-        var t = e.target;
-        colTypes[Number(t.getAttribute('data-col'))] = t.value;
+        var tg = e.target;
+        colTypes[Number(tg.getAttribute('data-col'))] = tg.value;
       });
       row.appendChild(nm); row.appendChild(sel);
       box.appendChild(row);
@@ -108,10 +125,6 @@
   }
 
   /* ── 마스킹 함수 ─────────────────────────────────── */
-  function starsFor(len) {
-    return '****';
-  }
-
   function maskEmail(val, style, stat) {
     return val.replace(RE.email, function (m) {
       stat.email++;
@@ -184,6 +197,10 @@
         if (chars.length === 2) return chars[0] + '*';
         return chars[0] + '*'.repeat(chars.length - 2) + chars[chars.length - 1];
       }
+      if (/^[\u3040-\u30FF\u4E00-\u9FFF々ー]+$/.test(tok)) {
+        if (chars.length === 2) return chars[0] + '*';
+        return chars[0] + '*'.repeat(chars.length - 2) + chars[chars.length - 1];
+      }
       if (/^[A-Za-z][A-Za-z.'-]+$/.test(tok)) {
         return chars[0] + '*'.repeat(Math.max(1, chars.length - 1));
       }
@@ -245,7 +262,6 @@
           var raw = a[r][c] == null ? '' : String(a[r][c]);
           if (r === 0) { row.push(raw); continue; }
           var ctype = colTypes[c] || 'auto';
-          var before = stat.phone + stat.email + stat.rrn + stat.biz + stat.account + stat.card + stat.name + stat.full;
           var res;
           if (ctype === 'auto') {
             res = raw;
@@ -268,7 +284,6 @@
         out.push(row);
       }
 
-      var fmt = 'xlsx';
       var base = SF.sanitizeFileName(SF.baseName(state.name), 'sheet');
       var bytes = SF.xlsxBytes([{ name: 'masked', aoa: out }]);
       var outName = base + '_masked.xlsx';
@@ -276,23 +291,24 @@
 
       $('result-preview').hidden = false;
       SF.renderGrid($('result-preview'), out, { header: true, maxRows: 60 });
-      $('result-cap').textContent = '마스킹 후 앞 60행 미리보기 · 값이 바뀐 행 ' + SF.fmtNum(maskedCells) + '행';
+      $('result-cap').textContent = t('mk.resultCap', { n: SF.fmtNum(maskedCells) });
 
-      var cards = [['마스킹된 행', SF.fmtNum(maskedCells), 'add']];
-      var labels = [['name', '이름'], ['phone', '전화번호'], ['email', '이메일'], ['rrn', '주민번호'], ['biz', '사업자번호'], ['account', '계좌번호'], ['card', '카드번호'], ['full', '전체 가림']];
-      labels.forEach(function (l) { if (stat[l[0]] > 0) cards.push([l[1], SF.fmtNum(stat[l[0]]), 'mod']); });
+      var cards = [[t('mk.cardMasked'), SF.fmtNum(maskedCells), 'add']];
+      ['name', 'phone', 'email', 'rrn', 'biz', 'account', 'card', 'full'].forEach(function (k) {
+        if (stat[k] > 0) cards.push([t('mk.card_' + k), SF.fmtNum(stat[k]), 'mod']);
+      });
       SF.statCards('result-cards', cards);
 
       SF.setResult({
         bytes: bytes, name: outName, mime: mime,
-        sub: 'Excel (.xlsx) · ' + SF.fmtBytes(bytes.length),
-        stats: [['행', SF.fmtNum(out.length)], ['열', SF.fmtNum(cols)], ['마스킹된 행', SF.fmtNum(maskedCells)]],
-        note: '마스킹 결과는 되돌릴 수 없습니다. 원본 파일은 그대로 두고 새 파일로 저장됩니다.'
+        sub: t('mk.sub', { size: SF.fmtBytes(bytes.length) }),
+        stats: [[t('mk.statRows'), SF.fmtNum(out.length)], [t('mk.statCols'), SF.fmtNum(cols)], [t('mk.statMasked'), SF.fmtNum(maskedCells)]],
+        note: t('mk.note')
       });
       SF.download(bytes, outName, mime);
-      SF.setStatus('개인정보 마스킹을 적용해 새 파일로 내려받았습니다.', 'ok');
+      SF.setStatus(t('mk.done'), 'ok');
     } catch (err) {
-      SF.setStatus('마스킹 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('mk.fail', { msg: err.message || err }), 'error');
     }
   });
 

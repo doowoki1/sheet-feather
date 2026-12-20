@@ -1,53 +1,72 @@
-/* SheetFeather — Excel/CSV → JSON · Markdown 표 변환 */
+/* SheetFeather — Excel/CSV → JSON · Markdown · HTML Table · SQL INSERT 변환 */
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = null;
   var fmt = 'json';
 
   SF.bindDrop($('drop'), $('file-input'), function (files) { loadFile(files[0]); }, { multiple: false });
   SF.bindRedownload();
+  SF.bindPasteAndSample('basic', loadText);
 
   SF.on('fmt-json', 'click', function () { setFmt('json'); });
   SF.on('fmt-md', 'click', function () { setFmt('md'); });
+  SF.on('fmt-html', 'click', function () { setFmt('html'); });
+  SF.on('fmt-sql', 'click', function () { setFmt('sql'); });
 
   function setFmt(f) {
     fmt = f;
-    SF.setChips(['fmt-json', 'fmt-md'], f === 'json' ? 'fmt-json' : 'fmt-md');
+    SF.setChips(['fmt-json', 'fmt-md', 'fmt-html', 'fmt-sql'], 'fmt-' + f);
     $('json-opts').hidden = f !== 'json';
-    $('format-note').textContent = f === 'json'
-      ? '헤더가 있으면 컬럼 이름을 키로 쓰는 JSON 객체 배열로, 없으면 배열의 배열로 저장합니다.'
-      : '헤더가 있으면 첫 줄을 표 머리글로 쓰는 Markdown 표를 만듭니다.';
+    $('sql-opts').hidden = f !== 'sql';
+    $('format-note').textContent = {
+      json: t('jm.noteJson'), md: t('jm.noteMd'), html: t('jm.noteHtml'), sql: t('jm.noteSql')
+    }[f];
+  }
+
+  function applyState(res) {
+    state = res;
+    state.sheetIdx = 0;
+    $('editor-panel').hidden = false;
+    $('result-panel').hidden = true;
+    $('file-name').textContent = res.name;
+    $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
+    $('editor-meta').textContent = res.kind === 'csv' ? t('jm.csvInput') : t('jm.xlsxInput');
+    var sel = $('sheet-select');
+    sel.textContent = '';
+    res.sheets.forEach(function (sh, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = sh.name;
+      sel.appendChild(o);
+    });
+    sel.value = '0';
+    $('sheet-field').hidden = res.kind !== 'xlsx';
+    renderPreview();
+    $('run-btn').disabled = false;
   }
 
   function loadFile(file) {
     if (!file) return;
-    SF.setStatus('파일을 읽는 중…', 'busy');
+    SF.setStatus(t('jm.reading'), 'busy');
     SF.readTable(file, {})
       .then(function (res) {
-        state = res;
-        state.sheetIdx = 0;
-        $('editor-panel').hidden = false;
-        $('result-panel').hidden = true;
-        $('file-name').textContent = res.name;
-        $('file-meta').textContent = (res.kind === 'csv' ? 'CSV 파일' : 'Excel 파일') + ' · 시트 ' + res.sheets.length + '개';
-        $('editor-meta').textContent = res.kind === 'csv' ? 'CSV 입력' : 'XLSX 입력';
-        var sel = $('sheet-select');
-        sel.textContent = '';
-        res.sheets.forEach(function (sh, i) {
-          var o = document.createElement('option');
-          o.value = String(i); o.textContent = sh.name;
-          sel.appendChild(o);
-        });
-        sel.value = '0';
-        $('sheet-field').hidden = res.kind !== 'xlsx';
-        renderPreview();
-        $('run-btn').disabled = false;
-        SF.setStatus('파일을 읽었습니다. 형식을 고르고 변환하세요.', 'ok');
+        res.file = file;
+        applyState(res);
+        SF.setStatus(t('jm.readOk'), 'ok');
       })
       .catch(function (err) {
-        SF.setStatus(err.message || '파일을 읽지 못했습니다.', 'error');
+        SF.setStatus(err.message || t('c.readErr'), 'error');
       });
+  }
+
+  function loadText(text, name) {
+    try {
+      applyState(SF.tableFromText(text, name));
+      SF.setStatus(t('jm.readOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
   }
 
   function currentAoa() {
@@ -60,11 +79,13 @@
     var cols = SF.aoaWidth(aoa);
     var useHeader = $('use-header').checked;
     SF.renderGrid($('preview'), aoa, { header: useHeader, maxRows: 100 });
-    $('preview-cap').textContent = '앞 100행 미리보기 · 전체 ' + SF.fmtNum(aoa.length) + '행 × ' + SF.fmtNum(cols) + '열' + (useHeader ? ' · 첫 줄을 헤더로 표시' : '');
+    $('preview-cap').textContent = useHeader
+      ? t('jm.previewCapHdr', { rows: SF.fmtNum(aoa.length), cols: SF.fmtNum(cols) })
+      : t('jm.previewCap', { rows: SF.fmtNum(aoa.length), cols: SF.fmtNum(cols) });
     SF.infoGrid('info-grid', [
-      ['감지 형식', state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
-      ['행 × 열', SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)],
-      ['시트', state.sheets[state.sheetIdx].name]
+      [t('jm.detected'), state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
+      [t('jm.rowsCols'), SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)],
+      [t('jm.sheet'), state.sheets[state.sheetIdx].name]
     ]);
   }
 
@@ -72,7 +93,7 @@
     var used = {}, names = [];
     for (var i = 0; i < cols; i++) {
       var raw = row && row[i] != null ? String(row[i]).trim() : '';
-      var base = raw || ('열 ' + (i + 1));
+      var base = raw || t('c.colN', { n: i + 1 });
       var name = base, n = 2;
       while (used[name]) { name = base + '_' + n; n++; }
       used[name] = true;
@@ -122,11 +143,11 @@
     var start = 0, labels;
     if (useHeader) {
       labels = [];
-      for (var i = 0; i < cols; i++) labels.push(mdCell(aoa[0][i] && String(aoa[0][i]).trim() ? aoa[0][i] : ('열 ' + (i + 1))));
+      for (var i = 0; i < cols; i++) labels.push(mdCell(aoa[0][i] && String(aoa[0][i]).trim() ? aoa[0][i] : t('c.colN', { n: i + 1 })));
       start = 1;
     } else {
       labels = [];
-      for (var k = 0; k < cols; k++) labels.push('열 ' + (k + 1));
+      for (var k = 0; k < cols; k++) labels.push(t('c.colN', { n: k + 1 }));
     }
     lines.push('| ' + labels.join(' | ') + ' |');
     lines.push('| ' + labels.map(function () { return '---'; }).join(' | ') + ' |');
@@ -137,6 +158,68 @@
       lines.push('| ' + cells.join(' | ') + ' |');
     }
     return lines.join('\n') + '\n';
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toHtml(aoa, useHeader) {
+    var cols = SF.aoaWidth(aoa);
+    if (!aoa.length) return '';
+    var lines = ['<table>'];
+    var start = 0;
+    if (useHeader) {
+      var ths = [];
+      for (var i = 0; i < cols; i++) {
+        var h = aoa[0] && String(aoa[0][i] == null ? '' : aoa[0][i]).trim();
+        ths.push('<th>' + escHtml(h || t('c.colN', { n: i + 1 })) + '</th>');
+      }
+      lines.push('<thead>');
+      lines.push('<tr>' + ths.join('') + '</tr>');
+      lines.push('</thead>');
+      start = 1;
+    }
+    lines.push('<tbody>');
+    for (var r = start; r < aoa.length; r++) {
+      if (isBlankRow(aoa[r])) continue;
+      var tds = [];
+      for (var c = 0; c < cols; c++) tds.push('<td>' + escHtml(aoa[r][c]) + '</td>');
+      lines.push('<tr>' + tds.join('') + '</tr>');
+    }
+    lines.push('</tbody>');
+    lines.push('</table>');
+    return lines.join('\n') + '\n';
+  }
+
+  function sqlIdent(name) { return '"' + String(name == null ? '' : name).replace(/"/g, '""') + '"'; }
+  function sqlStr(v) { return "'" + String(v == null ? '' : v).replace(/'/g, "''") + "'"; }
+
+  function toSql(aoa, useHeader, tableName) {
+    var cols = SF.aoaWidth(aoa);
+    if (!aoa.length) return '';
+    var names = [];
+    if (useHeader) {
+      for (var i = 0; i < cols; i++) {
+        var h = aoa[0] && String(aoa[0][i] == null ? '' : aoa[0][i]).trim();
+        names.push(h || t('c.colN', { n: i + 1 }));
+      }
+    } else {
+      for (var k = 0; k < cols; k++) names.push(t('c.colN', { n: k + 1 }));
+    }
+    var start = useHeader ? 1 : 0;
+    var colSql = names.map(sqlIdent).join(', ');
+    var tbl = sqlIdent(tableName);
+    var lines = [];
+    for (var r = start; r < aoa.length; r++) {
+      if (isBlankRow(aoa[r])) continue;
+      var vals = [];
+      for (var c = 0; c < cols; c++) vals.push(sqlStr(aoa[r][c]));
+      lines.push('INSERT INTO ' + tbl + ' (' + colSql + ') VALUES (' + vals.join(', ') + ');');
+    }
+    return lines.join('\n') + (lines.length ? '\n' : '');
   }
 
   SF.on('use-header', 'change', renderPreview);
@@ -151,35 +234,43 @@
     try {
       var aoa = currentAoa();
       var useHeader = $('use-header').checked;
-      var text = fmt === 'json' ? toJSON(aoa, useHeader) : toMarkdown(aoa, useHeader);
-      var isJson = fmt === 'json';
-      var ext = isJson ? '.json' : '.md';
-      var mime = isJson ? 'application/json' : 'text/markdown';
+      var tableName = ($('sql-table').value || '').trim();
+      if (fmt === 'sql' && !tableName) { SF.setStatus(t('jm.sqlEmptyName'), 'error'); return; }
+      var text;
+      if (fmt === 'json') text = toJSON(aoa, useHeader);
+      else if (fmt === 'md') text = toMarkdown(aoa, useHeader);
+      else if (fmt === 'html') text = toHtml(aoa, useHeader);
+      else text = toSql(aoa, useHeader, tableName);
+
+      var ext = { json: '.json', md: '.md', html: '.html', sql: '.sql' }[fmt];
+      var mime = { json: 'application/json', md: 'text/markdown', html: 'text/html', sql: 'application/sql' }[fmt];
+      var fmtLabel = fmt === 'json' ? ($('jsonl').checked ? t('jm.fmtJsonl') : t('jm.fmtJson'))
+        : fmt === 'md' ? t('jm.fmtMd') : fmt === 'html' ? t('jm.fmtHtml') : t('jm.fmtSql');
       var base = SF.sanitizeFileName(SF.baseName(state.name), 'sheet');
       if (state.sheets.length > 1) base += '_' + SF.sanitizeFileName(state.sheets[state.sheetIdx].name, 'sheet');
       var outName = base + ext;
       var bytes = new TextEncoder().encode(text);
-      var shown = text.length > 120000 ? text.slice(0, 120000) + '\n… (미리보기는 120,000자까지 표시합니다)' : text;
+      var shown = text.length > 120000 ? text.slice(0, 120000) + t('jm.truncated') : text;
       var lines = text.split('\n').length - 1;
       $('code-out').textContent = shown;
       $('code-out').hidden = false;
       SF.setResult({
         bytes: bytes, name: outName, mime: mime,
-        sub: (isJson ? 'JSON' : 'Markdown 표') + ' · ' + SF.fmtBytes(bytes.length) + ' · ' + SF.fmtNum(lines) + '줄',
-        stats: [['형식', isJson ? ($('jsonl').checked ? 'JSON Lines' : 'JSON') : 'Markdown 표'], ['헤더 사용', useHeader ? '예' : '아니요'], ['출력 크기', SF.fmtBytes(bytes.length)]],
-        note: '복사 버튼으로 클립보드에 복사하거나 파일로 저장할 수 있습니다.'
+        sub: fmtLabel + ' · ' + SF.fmtBytes(bytes.length) + ' · ' + SF.fmtNum(lines) + t('jm.lines'),
+        stats: [[t('jm.statFormat'), fmtLabel], [t('jm.statHeader'), useHeader ? t('jm.yes') : t('jm.no')], [t('jm.statSize'), SF.fmtBytes(bytes.length)]],
+        note: t('jm.resultNote')
       });
       SF.download(bytes, outName, mime);
-      SF.setStatus((isJson ? 'JSON' : 'Markdown 표') + '로 변환했습니다.', 'ok');
+      SF.setStatus(t('jm.done', { fmt: fmtLabel }), 'ok');
     } catch (err) {
-      SF.setStatus('변환 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('jm.fail', { msg: err.message || err }), 'error');
     }
   });
 
   SF.on('copy-btn', 'click', function () {
     var text = $('code-out').textContent || '';
     SF.copyText(text, function (ok) {
-      SF.toast(ok ? '클립보드에 복사했습니다.' : '복사하지 못했습니다. 결과를 직접 선택해 복사해 주세요.', !ok);
+      SF.toast(ok ? t('c.copyOk') : t('c.copyFail'), !ok);
     });
   });
 

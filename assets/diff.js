@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = { a: null, b: null };
 
   SF.bindDrop($('drop-a'), $('file-a'), function (files) { loadSlot('a', files[0]); }, { multiple: false });
@@ -26,15 +27,20 @@
     refreshInfo();
   });
 
+  function slotName(slot) { return slot === 'a' ? t('df.infoA') : t('df.infoB'); }
+
   function loadSlot(slot, file) {
     if (!file) return;
-    SF.setStatus((slot === 'a' ? '원본 A' : '변경 후 B') + ' 파일을 읽는 중…', 'busy');
+    SF.setStatus(t(slot === 'a' ? 'df.readingA' : 'df.readingB'), 'busy');
     SF.readTable(file, {}).then(function (res) {
       res.sheetIdx = 0;
       state[slot] = res;
       var pre = slot === 'a' ? 'a' : 'b';
       $('file-' + pre + '-name').textContent = res.name;
-      $('file-' + pre + '-meta').textContent = (res.kind === 'csv' ? 'CSV' : 'Excel') + ' · 시트 ' + res.sheets.length + '개 · ' + SF.fmtNum(res.sheets[0].aoa.length) + '행';
+      $('file-' + pre + '-meta').textContent = t('df.fileMeta', {
+        kind: res.kind === 'csv' ? 'CSV' : 'Excel',
+        n: res.sheets.length, rows: SF.fmtNum(res.sheets[0].aoa.length)
+      });
       var sel = $('sheet-' + pre);
       sel.textContent = '';
       res.sheets.forEach(function (sh, i) {
@@ -49,12 +55,12 @@
       refreshInfo();
       if (state.a && state.b) {
         $('run-btn').disabled = false;
-        SF.setStatus('두 파일을 읽었습니다. 비교 옵션을 확인하고 "비교하기"를 누르세요.', 'ok');
+        SF.setStatus(t('df.bothOk'), 'ok');
       } else {
-        SF.setStatus((slot === 'a' ? '원본 A' : '변경 후 B') + ' 파일을 읽었습니다. ' + (slot === 'a' ? '변경 후 B' : '원본 A') + ' 파일을 올려 주세요.', 'ok');
+        SF.setStatus(t(slot === 'a' ? 'df.gotA' : 'df.gotB'), 'ok');
       }
     }).catch(function (err) {
-      SF.setStatus(err.message || '파일을 읽지 못했습니다.', 'error');
+      SF.setStatus(err.message || t('c.readErr'), 'error');
     });
   }
 
@@ -67,7 +73,7 @@
   function uniqueHeaders(row, cols) {
     var used = {}, out = [];
     for (var i = 0; i < cols; i++) {
-      var base = row && String(row[i] == null ? '' : row[i]).trim() || ('열 ' + (i + 1));
+      var base = row && String(row[i] == null ? '' : row[i]).trim() || t('c.colN', { n: i + 1 });
       var nm = base, n = 2;
       while (used[nm]) { nm = base + '_' + n; n++; }
       used[nm] = true;
@@ -87,7 +93,7 @@
     for (var c = 0; c < cols; c++) {
       var o = document.createElement('option');
       o.value = String(c);
-      o.textContent = labels ? labels[c] : ('열 ' + (c + 1) + ' (' + SF.colLetter(c) + ')');
+      o.textContent = labels ? labels[c] : (t('c.colN', { n: c + 1 }) + ' (' + SF.colLetter(c) + ')');
       sel.appendChild(o);
     }
     if (prev && Number(prev) < cols) sel.value = prev;
@@ -95,14 +101,14 @@
 
   function refreshInfo() {
     if (!state.a || !state.b) {
-      if (state.a) SF.infoGrid('info-grid', [['원본 A', SF.fmtNum(getAoa('a').length) + '행'], ['변경 후 B', '파일을 기다리는 중']]);
+      if (state.a) SF.infoGrid('info-grid', [[t('df.infoA'), t('df.rowsN', { n: SF.fmtNum(getAoa('a').length) })], [t('df.infoB'), t('df.waiting')]]);
       return;
     }
     var a = getAoa('a'), b = getAoa('b');
     var items = [
-      ['원본 A', SF.fmtNum(a.length) + '행 × ' + SF.aoaWidth(a) + '열'],
-      ['변경 후 B', SF.fmtNum(b.length) + '행 × ' + SF.aoaWidth(b) + '열'],
-      ['헤더', $('use-header').checked ? '첫 줄 사용' : '사용 안 함']
+      [t('df.infoA'), t('df.rowsCols', { rows: SF.fmtNum(a.length), cols: SF.aoaWidth(a) })],
+      [t('df.infoB'), t('df.rowsCols', { rows: SF.fmtNum(b.length), cols: SF.aoaWidth(b) })],
+      [t('df.infoHeader'), $('use-header').checked ? t('df.useFirst') : t('df.notUsed')]
     ];
     SF.infoGrid('info-grid', items);
   }
@@ -131,7 +137,7 @@
     } else {
       var w = Math.max(wA, wB);
       cols = [];
-      for (var i = 0; i < w; i++) cols.push('열 ' + (i + 1) + ' (' + SF.colLetter(i) + ')');
+      for (var i = 0; i < w; i++) cols.push(t('c.colN', { n: i + 1 }) + ' (' + SF.colLetter(i) + ')');
       aIdx = cols.map(function (_, k) { return k; });
       bIdx = cols.map(function (_, k) { return k; });
     }
@@ -160,12 +166,12 @@
       keyColPos = kc;
       if (useHeader) {
         keyName = uniqueHeaders(a[0], wA)[kc];
-        var hA2 = uniqueHeaders(a[0], wA), hB2 = uniqueHeaders(b[0], wB);
+        var hB2 = uniqueHeaders(b[0], wB);
         keyIdxA = kc;
         keyIdxB = hB2.indexOf(keyName);
-        if (keyIdxB < 0) throw new Error('변경 후(B) 파일에 기준 컬럼 "' + keyName + '"이(가) 없습니다. 다른 컬럼을 고르거나 헤더 옵션을 변경하세요.');
+        if (keyIdxB < 0) throw new Error(t('df.keyMissing', { name: keyName }));
       } else {
-        keyName = '열 ' + (kc + 1);
+        keyName = t('c.colN', { n: kc + 1 });
         keyIdxA = kc; keyIdxB = kc;
       }
       function keyed(rows, kIdx) {
@@ -200,15 +206,15 @@
     } else {
       var n = Math.max(rowsA.length, rowsB.length);
       for (var r = 0; r < n; r++) {
-        if (r >= rowsA.length) { added.push({ key: '행 ' + (r + 1), b: rowsB[r] }); continue; }
-        if (r >= rowsB.length) { removed.push({ key: '행 ' + (r + 1), a: rowsA[r] }); continue; }
+        if (r >= rowsA.length) { added.push({ key: t('df.rowN', { n: r + 1 }), b: rowsB[r] }); continue; }
+        if (r >= rowsB.length) { removed.push({ key: t('df.rowN', { n: r + 1 }), a: rowsA[r] }); continue; }
         var changes2 = [], diffs2 = false;
         for (var c2 = 0; c2 < cols.length; c2++) {
           var va2 = val(rowsA[r], aIdx[c2]), vb2 = val(rowsB[r], bIdx[c2]);
           if (va2 !== vb2) { diffs2 = true; changes2.push({ col: cols[c2], from: va2, to: vb2 }); }
         }
-        if (diffs2) modified.push({ key: '행 ' + (r + 1), a: rowsA[r], b: rowsB[r], changes: changes2 });
-        else same.push({ key: '행 ' + (r + 1), a: rowsA[r], b: rowsB[r] });
+        if (diffs2) modified.push({ key: t('df.rowN', { n: r + 1 }), a: rowsA[r], b: rowsB[r], changes: changes2 });
+        else same.push({ key: t('df.rowN', { n: r + 1 }), a: rowsA[r], b: rowsB[r] });
       }
     }
 
@@ -223,30 +229,29 @@
       var val = cmp.val;
       var added = cmp.added, removed = cmp.removed, modified = cmp.modified, same = cmp.same;
 
-      /* 결과 미리보기 표 (추가 → 삭제 → 수정 → 동일 순, 최대 300행) */
-      var tableHeader = ['구분'].concat(cols);
+      var tableHeader = [t('df.flagCol')].concat(cols);
       var tableRows = [tableHeader];
-      var rowMeta = []; /* index in tableRows -> {cls, changedCols:{colIdx:true}} */
+      var rowMeta = [];
 
       added.forEach(function (it) {
-        var r = ['추가'].concat(cols.map(function (_, c) { return val(it.b, cmp.bIdx[c]); }));
+        var r = [t('df.added')].concat(cols.map(function (_, c) { return val(it.b, cmp.bIdx[c]); }));
         rowMeta[tableRows.length] = { cls: 'row-add' };
         tableRows.push(r);
       });
       removed.forEach(function (it) {
-        var r = ['삭제'].concat(cols.map(function (_, c) { return val(it.a, cmp.aIdx[c]); }));
+        var r = [t('df.removed')].concat(cols.map(function (_, c) { return val(it.a, cmp.aIdx[c]); }));
         rowMeta[tableRows.length] = { cls: 'row-del' };
         tableRows.push(r);
       });
       modified.forEach(function (it) {
         var changed = {};
         it.changes.forEach(function (ch) { changed[cols.indexOf(ch.col)] = true; });
-        var r = ['수정'].concat(cols.map(function (_, c) { return val(it.b, cmp.bIdx[c]); }));
+        var r = [t('df.modified')].concat(cols.map(function (_, c) { return val(it.b, cmp.bIdx[c]); }));
         rowMeta[tableRows.length] = { cls: 'row-mod', changed: changed };
         tableRows.push(r);
       });
       same.forEach(function (it) {
-        var r = ['동일'].concat(cols.map(function (_, c) { return val(it.a, cmp.aIdx[c]); }));
+        var r = [t('df.same')].concat(cols.map(function (_, c) { return val(it.a, cmp.aIdx[c]); }));
         rowMeta[tableRows.length] = { cls: 'row-same' };
         tableRows.push(r);
       });
@@ -264,63 +269,68 @@
           return '';
         }
       });
-      $('result-cap').textContent = '전체 비교 ' + SF.fmtNum(tableRows.length - 1) + '행 중 앞 ' + SF.fmtNum(Math.min(MAXROWS, tableRows.length - 1)) + '행 미리보기 (추가 → 삭제 → 수정 → 동일 순)';
+      $('result-cap').textContent = t('df.cap', { total: SF.fmtNum(tableRows.length - 1), shown: SF.fmtNum(Math.min(MAXROWS, tableRows.length - 1)) });
 
-      /* 수정 내역 목록 */
       var modList = $('mod-list');
       modList.textContent = '';
       modified.slice(0, 200).forEach(function (it) {
         var rw = document.createElement('div');
         rw.className = 'file-chip-item';
         var b = document.createElement('b');
-        b.textContent = '[' + it.key + '] ' + it.changes.map(function (ch) { return ch.col + ': ' + (ch.from || '(빈값)') + ' → ' + (ch.to || '(빈값)'); }).join(' · ');
+        b.textContent = '[' + it.key + '] ' + it.changes.map(function (ch) {
+          return ch.col + ': ' + (ch.from || t('df.emptyVal')) + ' → ' + (ch.to || t('df.emptyVal'));
+        }).join(' · ');
         rw.appendChild(b);
         modList.appendChild(rw);
       });
       $('mod-wrap').hidden = modified.length === 0;
 
-      /* 보고서 XLSX */
-      var summary = [['항목', '값'],
-        ['원본(A) 행', cmp.rowsA], ['변경 후(B) 행', cmp.rowsB],
-        ['추가된 행', added.length], ['삭제된 행', removed.length], ['수정된 행', modified.length], ['동일한 행', same.length],
-        ['비교 기준', cmp.keyMode === 'col' ? '컬럼: ' + cmp.keyName : '행 순서 (키 없음)'],
-        ['비교 일시', new Date().toLocaleString('ko-KR')]
+      var summary = [[t('df.sumItem'), t('df.sumValue')],
+        [t('df.sumA'), cmp.rowsA], [t('df.sumB'), cmp.rowsB],
+        [t('df.sumAdded'), added.length], [t('df.sumRemoved'), removed.length], [t('df.sumModified'), modified.length], [t('df.sumSame'), same.length],
+        [t('df.sumBasis'), cmp.keyMode === 'col' ? t('df.sumColBasis', { name: cmp.keyName }) : t('df.sumRowBasis')],
+        [t('df.sumTime'), new Date().toLocaleString(t('locale'))]
       ];
       var addSheet = [cols.slice()];
       added.forEach(function (it) { addSheet.push(cols.map(function (_, c) { return val(it.b, cmp.bIdx[c]); })); });
       var delSheet = [cols.slice()];
       removed.forEach(function (it) { delSheet.push(cols.map(function (_, c) { return val(it.a, cmp.aIdx[c]); })); });
-      var modSheet = [['키', '컬럼', '이전 값(A)', '이후 값(B)']];
+      var modSheet = [[t('df.modKey'), t('df.modCol'), t('df.modPrev'), t('df.modNext')]];
       modified.forEach(function (it) {
         it.changes.forEach(function (ch) { modSheet.push([it.key, ch.col, ch.from, ch.to]); });
       });
       var allSheet = tableRows;
 
+      var s1 = t('df.sheetSummary'), s2 = t('df.sheetAdded'), s3 = t('df.sheetRemoved'), s4 = t('df.sheetModified'), s5 = t('df.sheetAll');
       var bytes = SF.xlsxBytes([
-        { name: '요약', aoa: summary },
-        { name: '추가된 행', aoa: addSheet },
-        { name: '삭제된 행', aoa: delSheet },
-        { name: '수정된 행', aoa: modSheet },
-        { name: '전체 비교', aoa: allSheet }
+        { name: s1, aoa: summary },
+        { name: s2, aoa: addSheet },
+        { name: s3, aoa: delSheet },
+        { name: s4, aoa: modSheet },
+        { name: s5, aoa: allSheet }
       ]);
       var outName = SF.sanitizeFileName(SF.baseName(state.a.name), 'A') + '_vs_' + SF.sanitizeFileName(SF.baseName(state.b.name), 'B') + '_diff.xlsx';
 
       SF.statCards('diff-cards', [
-        ['추가', SF.fmtNum(added.length), 'add'],
-        ['삭제', SF.fmtNum(removed.length), 'del'],
-        ['수정', SF.fmtNum(modified.length), 'mod'],
-        ['동일', SF.fmtNum(same.length), 'same']
+        [t('df.added'), SF.fmtNum(added.length), 'add'],
+        [t('df.removed'), SF.fmtNum(removed.length), 'del'],
+        [t('df.modified'), SF.fmtNum(modified.length), 'mod'],
+        [t('df.same'), SF.fmtNum(same.length), 'same']
       ]);
       SF.setResult({
         bytes: bytes, name: outName, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        sub: '차이점 보고서 (.xlsx) · 시트 5개 · ' + SF.fmtBytes(bytes.length),
-        stats: [['원본 A', SF.fmtNum(cmp.rowsA) + '행'], ['변경 후 B', SF.fmtNum(cmp.rowsB) + '행'], ['비교 기준', cmp.keyMode === 'col' ? cmp.keyName : '행 순서']],
-        note: '보고서 시트: 요약 · 추가된 행 · 삭제된 행 · 수정된 행 · 전체 비교'
+        sub: t('df.sub', { size: SF.fmtBytes(bytes.length) }),
+        stats: [
+          [t('df.statA'), t('df.rowsN', { n: SF.fmtNum(cmp.rowsA) })],
+          [t('df.statB'), t('df.rowsN', { n: SF.fmtNum(cmp.rowsB) })],
+          [t('df.statBasis'), cmp.keyMode === 'col' ? cmp.keyName : t('df.basisRow')]
+        ],
+        note: t('df.note', { s1: s1, s2: s2, s3: s3, s4: s4, s5: s5 })
       });
       SF.download(bytes, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      SF.setStatus('비교 완료 — 추가 ' + added.length + ' · 삭제 ' + removed.length + ' · 수정 ' + modified.length + '건', 'ok');
+      SF.setStatus(t('df.done', { a: added.length, r: removed.length, m: modified.length }), 'ok');
     } catch (err) {
-      SF.setStatus('비교 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('df.fail', { msg: err.message || err }), 'error');
     }
   });
 

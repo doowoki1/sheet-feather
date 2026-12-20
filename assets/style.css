@@ -706,3 +706,33 @@ pre.code-out {
   color: var(--brand-ink); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 700; text-decoration: none;
 }
 .handoff-chip:hover { background: #fff; border-color: var(--brand-2); color: var(--brand-ink); }
+
+/* ── 붙여넣기 · 샘플 (v2) ───────────────────────────── */
+.paste-panel { padding: 16px 18px; }
+.paste-panel .field-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.paste-panel .textarea { width: 100%; min-height: 84px; }
+.paste-actions { margin-top: 10px; }
+.paste-panel .note { margin-top: 8px; }
+
+/* ── 온라인 표 편집기 (v2) ──────────────────────────── */
+.ed-hint { margin: 12px 0 0; }
+.ed-scroll { max-height: 520px; }
+table.ed-grid td.ed-cell { cursor: text; white-space: pre; min-width: 84px; }
+table.ed-grid td.ed-cell:hover { background: #f6fcf8; }
+table.ed-grid td.ed-cell:focus { outline: 2px solid var(--brand-2); outline-offset: -2px; background: #fffdf2; }
+table.ed-grid td.ed-cell.ed-dirty { background: #fff6df; }
+table.ed-grid td.ed-cell.ed-hit { box-shadow: inset 0 0 0 2px #f59e0b; }
+table.ed-grid th .ed-th-in { display: flex; align-items: center; gap: 4px; }
+table.ed-grid th .col-check { width: 14px; height: 14px; margin: 0; accent-color: var(--brand-2); flex: 0 0 auto; }
+table.ed-grid th .col-sort {
+  background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: 800;
+  color: var(--brand-ink); cursor: pointer; white-space: nowrap;
+}
+table.ed-grid th .col-sort:hover { text-decoration: underline; }
+table.ed-grid th .sort-ind { font-size: 10px; color: var(--coral-2); }
+table.ed-grid th.sorted-asc, table.ed-grid th.sorted-desc { background: #dff3e6; }
+table.ed-grid th .col-del {
+  background: none; border: 0; padding: 0 2px; margin-left: auto; font: inherit; font-size: 11px;
+  color: var(--muted); cursor: pointer; line-height: 1;
+}
+table.ed-grid th .col-del:hover { color: var(--err); }

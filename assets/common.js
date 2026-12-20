@@ -7,6 +7,26 @@
   function $(id) { return document.getElementById(id); }
   SF.$ = $;
 
+  /* ── i18n (assets/i18n.js 의 ko/en/ja 사전) ─────────── */
+  var LANG = (document.documentElement.getAttribute('lang') || 'ko').slice(0, 2);
+  SF.lang = LANG;
+  var DICT = (window.SF_I18N && (window.SF_I18N[LANG] || window.SF_I18N.ko)) || {};
+  var KO = (window.SF_I18N && window.SF_I18N.ko) || {};
+  SF.t = function (key, vars) {
+    var s = DICT[key];
+    if (s === undefined || s === null) s = KO[key];
+    if (s === undefined || s === null) s = key;
+    if (vars) {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) {
+          s = String(s).replace(new RegExp('\\{' + k + '\\}', 'g'), function () { return vars[k]; });
+        }
+      }
+    }
+    return s;
+  };
+  SF.sample = function (kind) { return SF.t('sample.' + kind); };
+
   SF.fmtBytes = function (n) {
     if (n === null || n === undefined || isNaN(n)) return '-';
     if (n < 1024) return n + ' B';
@@ -117,7 +137,7 @@
     return new Promise(function (resolve, reject) {
       var r = new FileReader();
       r.onload = function () { resolve(new Uint8Array(r.result)); };
-      r.onerror = function () { reject(new Error('파일을 읽지 못했습니다.')); };
+      r.onerror = function () { reject(new Error(SF.t('c.readErr'))); };
       r.readAsArrayBuffer(file);
     });
   };
@@ -278,10 +298,28 @@
   };
 
   /* ── CSV (PapaParse) ───────────────────────────────── */
+  /* 구분자 자동 감지: 따옴표 밖의 탭·쉼표·세미콜론·파이프 개수 비교 (엑셀 복사 = 탭) */
+  function guessDelim(text) {
+    var sample = String(text || '').slice(0, 40000);
+    var counts = { '\t': 0, ',': 0, ';': 0, '|': 0 };
+    var inQ = false;
+    for (var i = 0; i < sample.length; i++) {
+      var ch = sample.charAt(i);
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (inQ) continue;
+      if (counts[ch] !== undefined) counts[ch]++;
+    }
+    var best = ',', bestN = 0;
+    ['\t', ',', ';', '|'].forEach(function (d) { if (counts[d] > bestN) { bestN = counts[d]; best = d; } });
+    return bestN ? best : ',';
+  }
+  SF.guessDelim = guessDelim;
+
   SF.parseCSV = function (text, delimiter) {
     if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var explicit = delimiter && delimiter !== 'auto' ? delimiter : null;
     var res = Papa.parse(text, {
-      delimiter: delimiter && delimiter !== 'auto' ? delimiter : '',
+      delimiter: explicit || guessDelim(text),
       newline: '',
       quoteChar: '"',
       escapeChar: '"',
@@ -383,6 +421,19 @@
    * 파일 하나 읽기 → { name, kind, bytes, encoding, delimiter, sheets:[{name, aoa}] }
    * opts: { delimiter: 'auto'|문자, encoding: 'auto'|enc }
    */
+  /* 텍스트(붙여넣기·샘플)를 표 소스로 변환 — readTable 결과와 같은 모양 */
+  SF.tableFromText = function (text, name, opts) {
+    opts = opts || {};
+    var parsed = SF.parseCSV(String(text == null ? '' : text), opts.delimiter || 'auto');
+    return {
+      name: name, kind: 'csv', text: String(text == null ? '' : text),
+      bytes: new TextEncoder().encode(String(text == null ? '' : text)),
+      encoding: 'utf-8', encInfo: { enc: 'utf-8', confidence: 'manual' },
+      delimiter: parsed.delimiter,
+      sheets: [{ name: SF.baseName(name), aoa: parsed.aoa }]
+    };
+  };
+
   SF.readTable = function (file, opts) {
     opts = opts || {};
     return SF.readU8(file).then(function (u8) {
@@ -390,7 +441,7 @@
       if (kind === 'xlsx') {
         var sheets;
         try { sheets = SF.readXlsx(u8); }
-        catch (e) { throw new Error('Excel 파일을 읽지 못했습니다. 손상되었거나 지원하지 않는 형식일 수 있습니다.'); }
+        catch (e) { throw new Error(SF.t('c.xlsxErr')); }
         return { name: file.name, kind: 'xlsx', bytes: u8, sheets: sheets };
       }
       var encInfo;
@@ -444,7 +495,7 @@
     var labels = opts.labels || (headerRow && rows.length ? rows[0] : null);
     for (var c = 0; c < cols; c++) {
       var th = document.createElement('th');
-      th.textContent = labels ? String(labels[c] == null ? '' : labels[c]) : ('열 ' + (c + 1));
+      th.textContent = labels ? String(labels[c] == null ? '' : labels[c]) : SF.t('c.colN', { n: c + 1 });
       if (opts.headCls) { var hc = opts.headCls(c); if (hc) th.className = hc; }
       htr.appendChild(th);
     }
@@ -509,6 +560,51 @@
       var files = Array.prototype.slice.call(dt.files);
       if (!opts.multiple && files.length > 1) files = files.slice(0, 1);
       if (files.length) onFiles(files);
+    });
+  };
+
+  /*
+   * 붙여넣기 상자(#paste-area · #paste-load) + 샘플(#sample-btn) + 페이지 Ctrl+V 를 연결.
+   * onText(text, name): 표 텍스트를 받아 각 도구가 로드한다.
+   */
+  SF.bindPasteAndSample = function (sampleKind, onText) {
+    var ta = $('paste-area');
+    var loadBtn = $('paste-load');
+    var sampleBtn = $('sample-btn');
+    var timer = null;
+    function loadPaste() {
+      clearTimeout(timer);
+      var text = ta ? ta.value : '';
+      if (!text || !text.replace(/\s+/g, '')) { SF.setStatus(SF.t('core.pasteEmpty'), 'error'); return; }
+      onText(text, SF.t('c.pasteName') + '.csv', false);
+    }
+    if (loadBtn) loadBtn.addEventListener('click', loadPaste);
+    if (ta) {
+      ta.addEventListener('input', function () {
+        clearTimeout(timer);
+        if (!ta.value.replace(/\s+/g, '')) return;
+        timer = setTimeout(loadPaste, 600);
+      });
+    }
+    if (sampleBtn) {
+      sampleBtn.addEventListener('click', function () {
+        clearTimeout(timer);
+        var text = SF.sample(sampleKind);
+        if (ta) ta.value = text;
+        onText(text, SF.t('c.sampleName') + '.csv', true);
+      });
+    }
+    document.addEventListener('paste', function (e) {
+      var tgt = e.target;
+      if (tgt && (tgt.tagName === 'TEXTAREA' || tgt.tagName === 'INPUT' || tgt.isContentEditable)) return;
+      var cd = e.clipboardData || window.clipboardData;
+      if (!cd) return;
+      var text = cd.getData('text/plain') || '';
+      if (!text.replace(/\s+/g, '')) return;
+      e.preventDefault();
+      clearTimeout(timer);
+      if (ta) ta.value = text;
+      onText(text, SF.t('c.pasteName') + '.csv', false);
     });
   };
 
@@ -588,17 +684,17 @@
       var r = window.__sfLastResult;
       if (!r) return;
       SF.download(r.bytes, r.name, r.mime);
-      SF.toast('다운로드를 시작했습니다.');
+      SF.toast(SF.t('c.redownload'));
     });
   };
 
   SF.delimLabel = function (d) {
-    if (d === '\t') return '탭 (Tab)';
-    if (d === ',') return '쉼표 (,) ';
-    if (d === ';') return '세미콜론 (;) ';
-    if (d === '|') return '파이프 (|)';
-    if (d === ' ') return '공백';
-    return d ? JSON.stringify(d) : '자동';
+    if (d === '\t') return SF.t('c.delimTab');
+    if (d === ',') return SF.t('c.delimComma');
+    if (d === ';') return SF.t('c.delimSemi');
+    if (d === '|') return SF.t('c.delimPipe');
+    if (d === ' ') return SF.t('c.delimSpace');
+    return d ? JSON.stringify(d) : SF.t('c.delimAuto');
   };
 
   SF.escRe = function (s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };

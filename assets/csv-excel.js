@@ -1,34 +1,52 @@
-/* SheetFeather — CSV ↔ Excel(XLSX) 변환 */
+/* SheetFeather — CSV ↔ Excel(XLSX) 변환 (i18n + 붙여넣기/샘플 지원) */
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = null;
 
   SF.bindDrop($('drop'), $('file-input'), function (files) { loadFile(files[0]); }, { multiple: false });
   SF.bindRedownload();
+  SF.bindPasteAndSample('basic', loadText);
 
   function loadFile(file) {
     if (!file) return;
-    SF.setStatus('파일을 읽는 중…', 'busy');
+    SF.setStatus(t('ce.reading'), 'busy');
     SF.readTable(file, { delimiter: $('delim').value, encoding: $('src-encoding').value })
       .then(function (res) {
         res.file = file;
+        res.text = null;
         apply(res);
-        SF.setStatus('파일을 읽었습니다. 설정을 확인하고 변환하세요.', 'ok');
+        SF.setStatus(t('ce.readOk'), 'ok');
       })
       .catch(function (err) {
-        SF.setStatus(err && err.message ? err.message : '파일을 읽지 못했습니다.', 'error');
+        SF.setStatus(err && err.message ? err.message : t('c.readErr'), 'error');
       });
   }
 
+  function loadText(text, name) {
+    try {
+      apply(SF.tableFromText(text, name, { delimiter: $('delim').value }));
+      SF.setStatus(t('ce.readOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
+  }
+
   function reparse() {
-    if (!state || state.kind !== 'csv' || !state.file) return;
+    if (!state || state.kind !== 'csv') return;
+    if (state.text != null) {
+      apply(SF.tableFromText(state.text, state.name, { delimiter: $('delim').value }));
+      return;
+    }
+    if (!state.file) return;
     SF.readTable(state.file, { delimiter: $('delim').value, encoding: $('src-encoding').value })
       .then(function (res) {
         res.file = state.file;
+        res.text = null;
         apply(res);
       })
-      .catch(function (err) { SF.setStatus(err.message || 'CSV를 다시 읽지 못했습니다.', 'error'); });
+      .catch(function (err) { SF.setStatus(err.message || t('ce.reparseErr'), 'error'); });
   }
 
   function apply(res) {
@@ -52,17 +70,13 @@
     sel.value = '0';
 
     if (isCsv) $('sheet-name').value = SF.sanitizeFileName(SF.baseName(res.name), 'sheet').slice(0, 31);
-    $('dir-summary').innerHTML = isCsv
-      ? '변환 방향 <b>CSV → Excel (XLSX)</b>'
-      : '변환 방향 <b>Excel (XLSX) → CSV</b>';
-    $('format-note').textContent = isCsv
-      ? 'CSV를 시트 1개짜리 .xlsx 파일로 저장합니다. 시트 이름은 왼쪽에서 바꿀 수 있습니다.'
-      : '선택한 시트를 CSV로 저장합니다. 구분자를 "자동"으로 두면 쉼표(,)로 저장합니다.';
+    $('dir-summary').innerHTML = isCsv ? t('ce.dirCsv') : t('ce.dirXlsx');
+    $('format-note').textContent = isCsv ? t('ce.noteCsv') : t('ce.noteXlsx');
 
     $('editor-panel').hidden = false;
     $('result-panel').hidden = true;
     $('file-name').textContent = res.name;
-    $('file-meta').textContent = (isCsv ? 'CSV 파일' : 'Excel 파일') + ' · 시트 ' + res.sheets.length + '개';
+    $('file-meta').textContent = (isCsv ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
     $('editor-meta').textContent = isCsv ? 'CSV → XLSX' : 'XLSX → CSV';
     refresh();
     $('run-btn').disabled = totalRows() < 1;
@@ -82,23 +96,26 @@
     var items;
     if (state.kind === 'csv') {
       var conf = state.encInfo && state.encInfo.confidence;
-      var confTxt = { high: '높음', medium: '보통', low: '낮음(다른 인코딩을 직접 골라 보세요)', manual: '직접 선택' }[conf] || '';
+      var confTxt = {
+        high: t('c.confHigh'), medium: t('c.confMedium'),
+        low: t('c.confLowHint'), manual: t('c.confManual')
+      }[conf] || '';
       items = [
-        ['감지 형식', 'CSV'],
-        ['인코딩', SF.encLabel(state.encoding) + (confTxt ? ' · ' + confTxt : '')],
-        ['구분자', SF.delimLabel(state.delimiter)],
-        ['행 × 열', SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)]
+        [t('ce.detected'), 'CSV'],
+        [t('ce.encoding'), SF.encLabel(state.encoding) + (confTxt ? ' · ' + confTxt : '')],
+        [t('ce.delim'), SF.delimLabel(state.delimiter)],
+        [t('ce.rowsCols'), SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)]
       ];
-      $('preview-cap').textContent = '앞 100행 미리보기 · 전체 ' + SF.fmtNum(aoa.length) + '행 × ' + SF.fmtNum(cols) + '열';
+      $('preview-cap').textContent = t('ce.previewCapCsv', { rows: SF.fmtNum(aoa.length), cols: SF.fmtNum(cols) });
       SF.renderGrid($('preview'), aoa, { header: false, maxRows: 100 });
     } else {
       items = [
-        ['감지 형식', 'Excel (XLSX)'],
-        ['시트', state.sheets.length + '개'],
-        ['현재 시트', sh.name],
-        ['행 × 열', SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)]
+        [t('ce.detected'), 'Excel (XLSX)'],
+        [t('ce.sheet'), t('c.sheetsN', { n: state.sheets.length })],
+        [t('ce.curSheet'), sh.name],
+        [t('ce.rowsCols'), SF.fmtNum(aoa.length) + ' × ' + SF.fmtNum(cols)]
       ];
-      $('preview-cap').textContent = '"' + sh.name + '" 시트 앞 100행 · 전체 ' + SF.fmtNum(aoa.length) + '행 × ' + SF.fmtNum(cols) + '열';
+      $('preview-cap').textContent = t('ce.previewCapXlsx', { name: sh.name, rows: SF.fmtNum(aoa.length), cols: SF.fmtNum(cols) });
       SF.renderGrid($('preview'), aoa, { header: false, maxRows: 100 });
     }
     SF.infoGrid('info-grid', items);
@@ -124,12 +141,12 @@
         var outName = SF.sanitizeFileName(SF.baseName(state.name), 'sheet') + '.xlsx';
         SF.setResult({
           bytes: bytes, name: outName, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          sub: 'Excel 통합 문서 (.xlsx) · ' + SF.fmtBytes(bytes.length),
-          stats: [['시트', 1], ['행', SF.fmtNum(aoa.length)], ['열', SF.fmtNum(SF.aoaWidth(aoa))], ['인코딩', 'UTF-8 (xlsx 내부)']],
-          note: '시트 이름: ' + sheetName
+          sub: t('ce.subXlsx', { size: SF.fmtBytes(bytes.length) }),
+          stats: [[t('ce.statSheet'), 1], [t('ce.statRows'), SF.fmtNum(aoa.length)], [t('ce.statCols'), SF.fmtNum(SF.aoaWidth(aoa))], [t('ce.statEnc'), t('ce.encUtf8xlsx')]],
+          note: t('ce.noteSheetName', { name: sheetName })
         });
         SF.download(bytes, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        SF.setStatus('CSV를 Excel 파일로 변환했습니다.', 'ok');
+        SF.setStatus(t('ce.doneXlsx'), 'ok');
       } else {
         var sh = state.sheets[state.sheetIdx];
         var delim = $('delim').value;
@@ -139,17 +156,17 @@
         var csvName = SF.sanitizeFileName(SF.baseName(state.name), 'book') + (state.sheets.length > 1 ? '_' + SF.sanitizeFileName(sh.name, 'sheet') : '') + '.csv';
         SF.setResult({
           bytes: out, name: csvName, mime: 'text/csv',
-          sub: 'CSV · ' + SF.fmtBytes(out.length) + (bom ? ' · UTF-8 BOM' : ' · UTF-8'),
-          stats: [['시트', sh.name], ['행', SF.fmtNum(sh.aoa.length)], ['열', SF.fmtNum(SF.aoaWidth(sh.aoa))], ['구분자', SF.delimLabel(delim)]],
-          note: bom ? 'BOM을 포함해 한글 Excel에서도 깨지지 않습니다.' : 'BOM 없음 · 다른 프로그램에서 쓸 때 적합합니다.'
+          sub: t(bom ? 'ce.subCsvBom' : 'ce.subCsvNoBom', { size: SF.fmtBytes(out.length) }),
+          stats: [[t('ce.statSheet'), sh.name], [t('ce.statRows'), SF.fmtNum(sh.aoa.length)], [t('ce.statCols'), SF.fmtNum(SF.aoaWidth(sh.aoa))], [t('ce.delim'), SF.delimLabel(delim)]],
+          note: bom ? t('ce.noteBomOn') : t('ce.noteBomOff')
         });
         SF.download(out, csvName, 'text/csv');
-        SF.setStatus('Excel 시트를 CSV로 변환했습니다.', 'ok');
+        SF.setStatus(t('ce.doneCsv'), 'ok');
       }
     } catch (err) {
-      SF.setStatus('변환 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('ce.fail', { msg: err.message || err }), 'error');
     }
   });
 
-  window.__sfCsvExcel = { loadFile: loadFile };
+  window.__sfCsvExcel = { loadFile: loadFile, loadText: loadText };
 })();

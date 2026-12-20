@@ -1,41 +1,57 @@
-/* SheetFeather — 중복 행 제거 · 빈 행/공백 일괄 정리 */
+/* SheetFeather — 중복 행 제거 · 빈 행/공백 일괄 정리 (i18n + 붙여넣기/샘플 지원) */
 (function () {
   'use strict';
   var $ = SF.$;
+  var t = SF.t;
   var state = null;
 
   SF.bindDrop($('drop'), $('file-input'), function (files) { loadFile(files[0]); }, { multiple: false });
   SF.bindRedownload();
+  SF.bindPasteAndSample('dedupe', loadText);
 
   SF.on('key-mode', 'change', function () {
     $('key-cols-wrap').hidden = $('key-mode').value !== 'cols';
   });
 
+  function applyState(res) {
+    state = res;
+    state.sheetIdx = 0;
+    $('editor-panel').hidden = false;
+    $('result-panel').hidden = true;
+    $('file-name').textContent = res.name;
+    $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
+    var sel = $('sheet-select');
+    sel.textContent = '';
+    res.sheets.forEach(function (sh, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = sh.name;
+      sel.appendChild(o);
+    });
+    sel.value = '0';
+    $('sheet-field').hidden = res.kind !== 'xlsx';
+    $('run-btn').disabled = false;
+    refresh();
+  }
+
   function loadFile(file) {
     if (!file) return;
-    SF.setStatus('파일을 읽는 중…', 'busy');
+    SF.setStatus(t('dd.reading'), 'busy');
     SF.readTable(file, {}).then(function (res) {
-      state = res;
-      state.sheetIdx = 0;
-      $('editor-panel').hidden = false;
-      $('result-panel').hidden = true;
-      $('file-name').textContent = res.name;
-      $('file-meta').textContent = (res.kind === 'csv' ? 'CSV 파일' : 'Excel 파일') + ' · 시트 ' + res.sheets.length + '개';
-      var sel = $('sheet-select');
-      sel.textContent = '';
-      res.sheets.forEach(function (sh, i) {
-        var o = document.createElement('option');
-        o.value = String(i); o.textContent = sh.name;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
-      $('sheet-field').hidden = res.kind !== 'xlsx';
-      $('run-btn').disabled = false;
-      refresh();
-      SF.setStatus('파일을 읽었습니다. 정리 옵션을 확인하고 실행하세요.', 'ok');
+      res.file = file;
+      applyState(res);
+      SF.setStatus(t('dd.readOk'), 'ok');
     }).catch(function (err) {
-      SF.setStatus(err.message || '파일을 읽지 못했습니다.', 'error');
+      SF.setStatus(err.message || t('c.readErr'), 'error');
     });
+  }
+
+  function loadText(text, name) {
+    try {
+      applyState(SF.tableFromText(text, name));
+      SF.setStatus(t('dd.readOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
   }
 
   function aoa() { return state.sheets[state.sheetIdx].aoa; }
@@ -52,7 +68,7 @@
       var inp = document.createElement('input');
       inp.type = 'checkbox'; inp.checked = true; inp.value = String(c);
       var txt = document.createElement('span');
-      txt.textContent = useHeader && a[0] && String(a[0][c] || '').trim() ? String(a[0][c]).trim() : ('열 ' + (c + 1) + ' (' + SF.colLetter(c) + ')');
+      txt.textContent = useHeader && a[0] && String(a[0][c] || '').trim() ? String(a[0][c]).trim() : t('dd.colLabel', { n: c + 1, col: SF.colLetter(c) });
       lab.appendChild(inp); lab.appendChild(txt);
       box.appendChild(lab);
     }
@@ -63,13 +79,13 @@
     var a = aoa();
     var cols = SF.aoaWidth(a);
     SF.infoGrid('info-grid', [
-      ['감지 형식', state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
-      ['시트', state.sheets[state.sheetIdx].name],
-      ['행 × 열', SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
-      ['데이터 행', SF.fmtNum(Math.max(0, a.length - ($('use-header').checked ? 1 : 0))) + '행']
+      [t('dd.detected'), state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)'],
+      [t('dd.sheet'), state.sheets[state.sheetIdx].name],
+      [t('dd.rowsCols'), SF.fmtNum(a.length) + ' × ' + SF.fmtNum(cols)],
+      [t('dd.dataRows'), t('dd.rowsN', { n: SF.fmtNum(Math.max(0, a.length - ($('use-header').checked ? 1 : 0))) })]
     ]);
     SF.renderGrid($('preview'), a, { header: $('use-header').checked, maxRows: 60 });
-    $('preview-cap').textContent = '원본 앞 60행 미리보기 · 전체 ' + SF.fmtNum(a.length) + '행 × ' + SF.fmtNum(cols) + '열';
+    $('preview-cap').textContent = t('dd.previewCap', { rows: SF.fmtNum(a.length), cols: SF.fmtNum(cols) });
     fillKeyCols();
   }
 
@@ -110,9 +126,9 @@
       var trimmed = 0;
       if (doTrim) {
         var clean = function (val) {
-          var t = String(val).replace(/^[\s\uFEFF\u00A0]+|[\s\uFEFF\u00A0]+$/g, '');
-          if (t !== val) trimmed++;
-          return t;
+          var tv = String(val).replace(/^[\s\uFEFF\u00A0]+|[\s\uFEFF\u00A0]+$/g, '');
+          if (tv !== val) trimmed++;
+          return tv;
         };
         rowsIn = rowsIn.map(function (row) { return row.map(clean); });
         if (header) header = header.map(function (v) { return String(v).replace(/^[\s\uFEFF\u00A0]+|[\s\uFEFF\u00A0]+$/g, ''); });
@@ -132,7 +148,7 @@
         Array.prototype.slice.call(document.querySelectorAll('#key-cols input[type=checkbox]')).forEach(function (cb) {
           if (cb.checked) keyCols.push(Number(cb.value));
         });
-        if (!keyCols.length) { SF.setStatus('중복 기준으로 삼을 열을 하나 이상 골라 주세요.', 'error'); return; }
+        if (!keyCols.length) { SF.setStatus(t('dd.noKeyCols'), 'error'); return; }
       } else {
         for (i = 0; i < cols; i++) keyCols.push(i);
       }
@@ -202,24 +218,27 @@
       var resultRows = kept.length;
       $('result-preview').hidden = false;
       SF.renderGrid($('result-preview'), out, { header: !!header, maxRows: 60 });
-      $('result-cap').textContent = '정리 후 앞 60행 미리보기 · 결과 ' + SF.fmtNum(out.length - (header ? 1 : 0)) + '행 × ' + SF.fmtNum(SF.aoaWidth(out)) + '열';
+      $('result-cap').textContent = t('dd.resultCap', { rows: SF.fmtNum(out.length - (header ? 1 : 0)), cols: SF.fmtNum(SF.aoaWidth(out)) });
       SF.setResult({
         bytes: bytes, name: outName, mime: mime,
-        sub: (fmt === 'csv' ? 'CSV' : 'Excel (.xlsx)') + ' · ' + SF.fmtBytes(bytes.length),
+        sub: fmt === 'csv' ? t('dd.subCsv', { size: SF.fmtBytes(bytes.length) }) : t('dd.subXlsx', { size: SF.fmtBytes(bytes.length) }),
         stats: [
-          ['원본 행', SF.fmtNum(originalRows)],
-          ['결과 행', SF.fmtNum(resultRows)],
-          ['중복 제거', SF.fmtNum(removedDup)],
-          ['빈 행 제거', SF.fmtNum(removedEmptyRows)],
-          ['빈 열 제거', SF.fmtNum(removedEmptyCols)],
-          ['공백 정리 셀', SF.fmtNum(trimmed)]
+          [t('dd.statOrig'), SF.fmtNum(originalRows)],
+          [t('dd.statResult'), SF.fmtNum(resultRows)],
+          [t('dd.statDup'), SF.fmtNum(removedDup)],
+          [t('dd.statEmptyRow'), SF.fmtNum(removedEmptyRows)],
+          [t('dd.statEmptyCol'), SF.fmtNum(removedEmptyCols)],
+          [t('dd.statTrimmed'), SF.fmtNum(trimmed)]
         ],
-        note: '중복 기준: ' + ($('key-mode').value === 'cols' ? keyCols.length + '개 열 선택' : '모든 열') + ' · ' + (keepLast ? '마지막 행 유지' : '첫 행 유지')
+        note: t('dd.noteKey', {
+          key: $('key-mode').value === 'cols' ? t('dd.keyColsN', { n: keyCols.length }) : t('dd.keyAll'),
+          keep: keepLast ? t('dd.keepLast') : t('dd.keepFirst')
+        })
       });
       SF.download(bytes, outName, mime);
-      SF.setStatus('중복 ' + SF.fmtNum(removedDup) + '건, 빈 행 ' + SF.fmtNum(removedEmptyRows) + '건을 정리했습니다.', 'ok');
+      SF.setStatus(t('dd.done', { dup: SF.fmtNum(removedDup), empty: SF.fmtNum(removedEmptyRows) }), 'ok');
     } catch (err) {
-      SF.setStatus('정리 중 문제가 생겼습니다: ' + (err.message || err), 'error');
+      SF.setStatus(t('dd.fail', { msg: err.message || err }), 'error');
     }
   });
 
