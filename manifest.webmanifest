@@ -1,0 +1,56 @@
+{
+  "name": "SheetFeather — 엑셀·CSV 데이터 도구 8종",
+  "short_name": "SheetFeather",
+  "description": "CSV ↔ Excel 변환, JSON·Markdown, 인코딩 복구, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 파일 비교. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f8f4",
+  "theme_color": "#14532d",
+  "categories": [
+    "productivity",
+    "business",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "CSV ↔ Excel 변환",
+      "url": "./csv-excel.html"
+    },
+    {
+      "name": "엑셀·CSV 합치기",
+      "url": "./merge.html"
+    },
+    {
+      "name": "개인정보 마스킹",
+      "url": "./masking.html"
+    }
+  ]
+}

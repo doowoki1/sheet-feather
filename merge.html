@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-XYW9lLl240h1sV4TfiS2/4fggrkWfUWCQ7BduLEqj1U=&#x27; &#x27;sha256-YHP3yMjehUxEgd4a/xcb7rQ3FwC6KisUKhucO1yW4GE=&#x27; &#x27;sha256-Fv0s0cyRCkZZhZAwCgDGamqvndldaIqnqcoJT5Q3Ark=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>엑셀·CSV 파일 합치기 — 여러 파일·시트 하나로 (무료, 브라우저) | SheetFeather</title>
+<meta name="description" content="여러 Excel·CSV 파일과 시트를 하나로 합칩니다. 헤더 기준으로 컬럼을 맞춰 아래로 이어붙이거나, 파일·시트별로 시트를 나눠 묶을 수 있습니다.">
+<link rel="canonical" href="https://doowoki1.github.io/sheet-feather/merge.html">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" hreflang="ko" href="https://doowoki1.github.io/sheet-feather/merge.html">
+<link rel="alternate" hreflang="x-default" href="https://doowoki1.github.io/sheet-feather/merge.html">
+<meta name="theme-color" content="#14532d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SheetFeather">
+<meta property="og:title" content="엑셀·CSV 파일 합치기 — 여러 파일·시트 하나로 (무료, 브라우저) | SheetFeather">
+<meta property="og:description" content="여러 Excel·CSV 파일과 시트를 하나로 합칩니다. 헤더 기준으로 컬럼을 맞춰 아래로 이어붙이거나, 파일·시트별로 시트를 나눠 묶을 수 있습니다.">
+<meta property="og:url" content="https://doowoki1.github.io/sheet-feather/merge.html">
+<meta property="og:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SheetFeather — Excel · CSV local tools">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="엑셀·CSV 파일 합치기 — 여러 파일·시트 하나로 (무료, 브라우저) | SheetFeather">
+<meta name="twitter:description" content="여러 Excel·CSV 파일과 시트를 하나로 합칩니다. 헤더 기준으로 컬럼을 맞춰 아래로 이어붙이거나, 파일·시트별로 시트를 나눠 묶을 수 있습니다.">
+<meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="assets/style.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SheetFeather 엑셀·CSV 합치기",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript and HTML5",
+  "url": "https://doowoki1.github.io/sheet-feather/merge.html",
+  "description": "여러 Excel·CSV 파일과 시트를 하나로 합칩니다. 헤더 기준으로 컬럼을 맞춰 아래로 이어붙이거나, 파일·시트별로 시트를 나눠 묶을 수 있습니다.",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SheetFeather",
+    "url": "https://doowoki1.github.io/sheet-feather/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "컬럼 구성이 서로 다른 파일도 합칠 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. '첫 줄을 헤더로 사용'을 켜면 컬럼 이름을 기준으로 열을 맞추고, 없는 값은 빈 칸으로 둡니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "여러 시트를 가진 Excel 파일은요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "목록의 파일별 선택에서 특정 시트만 고르거나 '모든 시트 포함'을 고를 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "원본 파일을 구분하려면요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "'출처(파일·시트) 컬럼 추가'를 켜면 맨 앞에 출처 컬럼이 붙습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "몇 개까지 합칠 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "브라우저 메모리 범위 안에서 수십 개 파일·수만 행까지 처리합니다. 매우 큰 파일은 PC에서 처리하는 것이 좋습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "합친 결과는 어떤 형식으로 저장되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이어붙이기는 XLSX 또는 CSV(UTF-8 BOM) 중 고를 수 있고, 시트별로 묶기는 XLSX로 저장합니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "SheetFeather",
+      "item": "https://doowoki1.github.io/sheet-feather/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "엑셀·CSV 합치기",
+      "item": "https://doowoki1.github.io/sheet-feather/merge.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+<div class="topline"><div class="wrap"><span><b>서버 전송 0% · 엑셀·CSV가 기기 밖으로 나가지 않습니다</b></span><span class="dot opt-hide" aria-hidden="true">·</span><span class="opt-hide">가입 없음 · 무료 · 무제한</span><span class="spacer" aria-hidden="true"></span><a href="https://imgfeather.com/" rel="noopener">ImgFeather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/" rel="noopener">MP3Feather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/" rel="noopener">ClipFeather ↗</a></div></div>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>엑셀·CSV 도구</small></a>
+    <nav class="nav-links" aria-label="도구 메뉴">
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-controls="dd-tools">데이터 도구 <span class="caret" aria-hidden="true">▾</span></button><div class="dd-menu" id="dd-tools" hidden><p class="dd-title">데이터 도구</p><div class="dd-grid"><a href="csv-excel.html"><span class="dd-ico tone-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9.5 4.5v15"/><path d="M12.6 12h6.6M17.4 10.2 19.2 12l-1.8 1.8"/></svg></span><span class="dd-label">CSV ↔ Excel 변환</span></a><a href="to-json-md.html"><span class="dd-ico tone-2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 4c-1.7 0-2.6.9-2.6 2.6v2.2c0 1.5-.8 2.5-2.4 3.2 1.6.7 2.4 1.7 2.4 3.2v2.2c0 1.7.9 2.6 2.6 2.6"/><path d="M15.2 4c1.7 0 2.6.9 2.6 2.6v2.2c0 1.5.8 2.5 2.4 3.2-1.6.7-2.4 1.7-2.4 3.2v2.2c0 1.7-.9 2.6-2.6 2.6"/><path d="M10.6 9.6 12 11l1.4-1.4M10.6 14.4 12 13l1.4 1.4"/></svg></span><span class="dd-label">Excel/CSV → JSON · Markdown</span></a><a href="encoding-fix.html"><span class="dd-ico tone-3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M9 12.4a3.2 3.2 0 0 1 5.6-.8"/><path d="M14.6 9.4v2.4h-2.4"/><path d="M15 15.6a3.2 3.2 0 0 1-5.6.8"/><path d="M9.4 18.6V16.2h2.4"/></svg></span><span class="dd-label">CSV 인코딩 복구</span></a><a href="merge.html" aria-current="page"><span class="dd-ico tone-4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10.5" height="6" rx="1.8"/><rect x="3" y="14.5" width="10.5" height="6" rx="1.8"/><path d="M13.5 6.5h3a2 2 0 0 1 2 2v1.2M13.5 17.5h3a2 2 0 0 0 2-2v-1.2"/><path d="M18.5 9.7v4.6M16.9 12.7l1.6 1.6 1.6-1.6"/></svg></span><span class="dd-label">엑셀·CSV 합치기</span></a><a href="split.html"><span class="dd-ico tone-5" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.8"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.8"/><path d="M12 3v18" stroke-dasharray="2.2 2.2"/><path d="M5.4 12h1.4M17.2 12h1.4"/></svg></span><span class="dd-label">엑셀·CSV 쪼개기</span></a><a href="dedupe.html"><span class="dd-ico tone-6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16l-6 7v5.5l-4 2v-7.5z"/><path d="M8.4 10.2h4"/></svg></span><span class="dd-label">중복 행 제거 · 데이터 정리</span></a><a href="masking.html"><span class="dd-ico tone-7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.6-6.3 9-6.3S21 12 21 12s-3.6 6.3-9 6.3S3 12 3 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15"/></svg></span><span class="dd-label">개인정보 일괄 마스킹</span></a><a href="diff.html"><span class="dd-ico tone-8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="16" rx="1.8"/><rect x="13" y="4" width="7.5" height="16" rx="1.8"/><path d="M5.6 8.5h3.2M5.6 12h2.2M5.6 15.5h2.2M15.2 8.5h3.2M15.2 12h3.2M15.2 15.5h2"/></svg></span><span class="dd-label">두 엑셀·CSV 비교 (Diff)</span></a></div></div></div>
+      <a class="nav-link" href="./#faq">자주 묻는 질문</a>
+      <a class="nav-link" href="about.html">소개</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="언어"><a class="lang-link is-on" href="merge.html" hreflang="ko" lang="ko" aria-current="true"><span class="lg-full">KO</span><span class="lg-short" aria-hidden="true">한</span></a><a class="lang-link" href="en/" hreflang="en" lang="en"><span class="lg-full">EN</span><span class="lg-short" aria-hidden="true">EN</span></a><a class="lang-link" href="ja/" hreflang="ja" lang="ja"><span class="lg-full">日本語</span><span class="lg-short" aria-hidden="true">日</span></a></div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <p class="crumbs"><a href="./">SheetFeather</a> › <span>엑셀·CSV 합치기</span></p>
+    <h1>엑셀·CSV 파일 합치기 — 여러 파일·시트 하나로 (무료, 브라우저)</h1>
+    <p class="lead">여러 Excel·CSV 파일을 하나로 합칩니다. 헤더(컬럼 이름)를 기준으로 열을 맞춰 한 시트에 아래로 이어붙이거나, 각 파일·시트를 별도 시트로 묶어 하나의 Excel 파일로 저장할 수 있습니다. 파일은 서버로 전송되지 않습니다.</p>
+    <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다.</p>
+  </div>
+  <div class="tool-layout">
+    <aside class="side">
+<div class="panel">
+  <h2>합치기 설정</h2>
+  <div class="field"><span class="field-label">합치는 방식</span>
+    <div class="chips chips-2"><button type="button" class="chip" id="mode-append" aria-pressed="true">아래로 이어붙이기</button><button type="button" class="chip" id="mode-sheets" aria-pressed="false">시트별로 묶기</button></div>
+  </div>
+  <div class="field" id="append-opts">
+    <label class="check"><input type="checkbox" id="use-header" checked><span>첫 줄을 헤더로 사용<small>컬럼 이름을 기준으로 서로 다른 파일의 열을 맞춥니다.</small></span></label>
+    <label class="check"><input type="checkbox" id="add-source"><span>출처(파일·시트) 컬럼 추가</span></label>
+    <label class="check"><input type="checkbox" id="skip-empty" checked><span>빈 행 건너뛰기</span></label>
+  </div>
+  <div class="field" id="sheets-opts" hidden>
+    <p class="note">각 파일(또는 시트)을 별도의 시트로 넣어 Excel 통합 문서 하나로 묶습니다. 시트가 여러 개인 Excel 파일은 아래 목록에서 "모든 시트 포함"을 고를 수 있습니다.</p>
+  </div>
+  <div class="field"><label class="field-label" for="out-format">저장 형식 (이어붙이기)</label>
+    <select class="select" id="out-format"><option value="xlsx" selected>Excel (.xlsx)</option><option value="csv">CSV (UTF-8 BOM)</option></select>
+  </div>
+  <div class="field"><button class="btn btn-primary btn-block" id="run-btn" type="button" disabled>합치기</button></div>
+  <p class="note format-note" id="format-note"></p>
+</div>
+    </aside>
+    <section class="stack">
+<div class="panel" id="drop-panel">
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="합칠 Excel·CSV 파일을 여러 개 끌어다 놓으세요">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+    <strong>합칠 Excel·CSV 파일을 여러 개 끌어다 놓으세요</strong>
+    <span class="hint">CSV · XLSX · XLS — 여러 파일 선택 가능 · 클릭해 선택해도 됩니다</span>
+    <span class="drop-pill" aria-hidden="true">파일 선택</span>
+    <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 이 기기 안에서만 처리됩니다</span>
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" multiple aria-label="합칠 Excel·CSV 파일을 여러 개 끌어다 놓으세요">
+  </div>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<section class="panel" id="editor-panel" hidden>
+  <div class="list-head"><h2>합칠 파일 목록</h2><span class="list-total" id="list-total">파일 <b>0</b>개</span></div>
+  <div class="rows" id="file-list"></div>
+  <p class="note">위·아래 버튼으로 순서를 바꿀 수 있고, ✕로 목록에서 뺄 수 있습니다.</p>
+</section>
+<section class="panel" id="preview-panel" hidden>
+  <h2>합쳐질 결과 미리보기</h2>
+  <dl class="info-grid" id="info-grid"></dl>
+  <div class="grid-scroll" id="preview" role="region" aria-label="데이터 미리보기" tabindex="0"></div>
+      <p class="grid-cap" id="preview-cap"></p>
+</section>
+<section class="panel" id="result-panel" hidden>
+  <h2>결과</h2>
+  <div class="file-row">
+    <div class="file-meta"><div class="file-name" id="result-name">-</div><div class="file-sub" id="result-sub">-</div></div>
+    <button class="btn btn-ghost btn-sm" id="result-dl" type="button">다시 다운로드</button>
+  </div>
+  <div class="result-stats" id="result-stats"></div>
+  <p class="note" id="result-note"></p>
+</section>
+    </section>
+  </div>
+<section class="section steps">
+<h2>사용법</h2>
+<ol><li>합칠 Excel·CSV 파일을 여러 개 끌어다 놓으세요.</li><li>목록에서 순서를 바꾸거나, Excel 파일의 시트를 고르거나 &#x27;모든 시트 포함&#x27;을 선택하세요.</li><li>&#x27;아래로 이어붙이기&#x27; 또는 &#x27;시트별로 묶기&#x27;를 고르고 &#x27;합치기&#x27;를 누르세요.</li></ol>
+</section>
+<section class="section">
+<h2>자주 묻는 질문 — 엑셀·CSV 합치기</h2>
+<div class="faq">
+<details open><summary>컬럼 구성이 서로 다른 파일도 합칠 수 있나요?</summary><p>네. &#x27;첫 줄을 헤더로 사용&#x27;을 켜면 컬럼 이름을 기준으로 열을 맞추고, 없는 값은 빈 칸으로 둡니다.</p></details>
+<details><summary>여러 시트를 가진 Excel 파일은요?</summary><p>목록의 파일별 선택에서 특정 시트만 고르거나 &#x27;모든 시트 포함&#x27;을 고를 수 있습니다.</p></details>
+<details><summary>원본 파일을 구분하려면요?</summary><p>&#x27;출처(파일·시트) 컬럼 추가&#x27;를 켜면 맨 앞에 출처 컬럼이 붙습니다.</p></details>
+<details><summary>몇 개까지 합칠 수 있나요?</summary><p>브라우저 메모리 범위 안에서 수십 개 파일·수만 행까지 처리합니다. 매우 큰 파일은 PC에서 처리하는 것이 좋습니다.</p></details>
+<details><summary>합친 결과는 어떤 형식으로 저장되나요?</summary><p>이어붙이기는 XLSX 또는 CSV(UTF-8 BOM) 중 고를 수 있고, 시트별로 묶기는 XLSX로 저장합니다.</p></details>
+</div>
+</section>
+<section class="home-sec">
+    <div class="sec-head"><h2>함께 쓰면 좋은 도구</h2></div>
+    <div class="combo-grid"><a class="combo-card" href="split.html"><strong>엑셀·CSV 쪼개기</strong><span>N행 단위 또는 컬럼 값 기준으로 파일 나누기 → ZIP 일괄 다운로드</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="dedupe.html"><strong>중복 행 제거 · 데이터 정리</strong><span>중복 행 제거(특정 컬럼 기준 가능) + 빈 행·빈 열·앞뒤 공백 일괄 정리</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="csv-excel.html"><strong>CSV ↔ Excel 변환</strong><span>CSV를 Excel(XLSX)로, Excel 시트를 CSV로 — 구분자·인코딩·시트 선택</span><span class="combo-go">도구 열기 →</span></a></div>
+  </section>
+<section class="sister" aria-label="자매 사이트">
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 33종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 33종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 14종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 14종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 12종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 12종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
+</section>
+</main>
+<footer class="site-footer">
+ <div class="wrap foot-inner">
+  <div class="foot-top">
+   <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>엑셀·CSV 도구</small></a><p>브라우저에서만 실행되는 무료 엑셀·CSV 데이터 도구 8종. 가입도 워터마크도 서버 업로드도 없습니다.</p></div>
+   <div class="foot-cols"><div><p class="foot-title">데이터 도구</p><nav class="foot-links" aria-label="데이터 도구"><a href="csv-excel.html">CSV ↔ Excel 변환</a><a href="to-json-md.html">Excel/CSV → JSON · Markdown</a><a href="encoding-fix.html">CSV 인코딩 복구</a><a href="merge.html">엑셀·CSV 합치기</a><a href="split.html">엑셀·CSV 쪼개기</a><a href="dedupe.html">중복 행 제거 · 데이터 정리</a><a href="masking.html">개인정보 일괄 마스킹</a><a href="diff.html">두 엑셀·CSV 비교 (Diff)</a></nav></div><div><p class="foot-title">정책</p><nav class="foot-links" aria-label="정책"><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a></nav></div></div>
+  </div>
+  <nav class="foot-links foot-legal" aria-label="자매 사이트"><a href="privacy.html">개인정보처리방침</a><span aria-hidden="true">·</span><a href="terms.html">이용약관</a><span aria-hidden="true">·</span><a href="https://imgfeather.com/" rel="noopener">ImgFeather (imgfeather.com) ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/" rel="noopener">MP3Feather ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/" rel="noopener">ClipFeather ↗</a></nav>
+  <nav class="foot-links foot-lang" aria-label="언어"><a href="merge.html" hreflang="ko" lang="ko" aria-current="true">한국어</a><span aria-hidden="true">·</span><a href="en/" hreflang="en" lang="en">English</a><span aria-hidden="true">·</span><a href="ja/" hreflang="ja" lang="ja">日本語</a></nav>
+  <p class="foot-copy">© 2026 SheetFeather · 모든 처리는 브라우저에서 실행됩니다.</p>
+ </div>
+</footer>
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="assets/vendor/papaparse.min.js"></script>
+<script src="assets/vendor/fflate.min.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/merge.js"></script>
+</body>
+</html>
