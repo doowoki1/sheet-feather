@@ -354,10 +354,31 @@
     return w;
   };
 
+  /* 수식 주입 방지: =, +, -, @(및 탭·CR)로 시작하는 문자열 셀 앞에 ' 를 붙인다 */
+  SF.isFormulaRisky = function (v) {
+    return typeof v === 'string' && /^[=+\-@\t\r]/.test(v);
+  };
+  SF.escapeFormula = function (v) {
+    return SF.isFormulaRisky(v) ? "'" + v : v;
+  };
+  SF.countFormulaRisky = function (aoa) {
+    var n = 0;
+    (aoa || []).forEach(function (row) {
+      (row || []).forEach(function (v) { if (SF.isFormulaRisky(v)) n++; });
+    });
+    return n;
+  };
+
   SF.toCSV = function (aoa, opts) {
     opts = opts || {};
     var delim = opts.delimiter || ',';
-    var rows = (aoa || []).map(function (row) { return row.map(function (v) { return v == null ? '' : String(v); }); });
+    var safe = !!opts.safeFormula;
+    var rows = (aoa || []).map(function (row) {
+      return row.map(function (v) {
+        var s = v == null ? '' : String(v);
+        return safe ? SF.escapeFormula(s) : s;
+      });
+    });
     var text = Papa.unparse(rows, { delimiter: delim, newline: '\r\n', quotes: false, quoteChar: '"', escapeChar: '"' });
     if (opts.bom !== false) text = '\uFEFF' + text;
     return text;
@@ -407,12 +428,72 @@
     return sheets;
   };
 
+  /* ── 데이터 보호: 앞자리 0 · 15자리 초과 긴 숫자를 텍스트로 유지 ──
+   * Excel은 00123 → 123, 16자리 이상 숫자 → 1.23E+15로 바꿔 버리므로
+   * 해당 문자열 셀을 텍스트 서식('@')으로 표시하고, 15자리 넘는 JS 숫자도 문자열로 바꾼다. */
+  var PROTECT_RES = [
+    /^0\d+$/,                                   /* 00123, 007 */
+    /^0\d{1,3}-\d{3,4}-\d{4}$/,                 /* 010-1234-5678, 02-123-4567 */
+    /^01\d{8,9}$/,                              /* 01012345678 */
+    /^\d{6}-\d{7}$/,                            /* 주민등록번호 */
+    /^\d{3}-\d{2}-\d{5}$/,                     /* 사업자등록번호 */
+    /^\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}$/ /* 카드번호 */
+  ];
+  SF.isProtectedText = function (v) {
+    if (typeof v !== 'string') return false;
+    var s = v.trim();
+    if (!s) return false;
+    if (/^\d+$/.test(s) && s.length > 15) return true;
+    if (/^\+?\d[\d\-\s.]+$/.test(s) && s.replace(/[^0-9]/g, '').length > 15) return true;
+    for (var i = 0; i < PROTECT_RES.length; i++) if (PROTECT_RES[i].test(s)) return true;
+    if (/^\d{3,6}-\d{2,6}-\d{4,8}$/.test(s)) return true;   /* 계좌번호 110-123-456789 등 */
+    return false;
+  };
+  SF.isLongNumber = function (v) {
+    return typeof v === 'number' && isFinite(v) && Math.abs(v) >= 1e15;
+  };
+  SF.countProtected = function (aoa) {
+    var n = 0;
+    (aoa || []).forEach(function (row) {
+      (row || []).forEach(function (v) { if (SF.isProtectedText(v) || SF.isLongNumber(v)) n++; });
+    });
+    return n;
+  };
+
+  /* 보호 옵션이 켜진 AOA → 시트 생성 후 보호 셀에 텍스트 서식('@') 부여 */
+  SF.aoaToSheetSafe = function (aoa, opts, cellDates) {
+    opts = opts || {};
+    var rows = aoa && aoa.length ? aoa : [['']];
+    if (opts.protect === false) {
+      return XLSX.utils.aoa_to_sheet(rows, cellDates ? { cellDates: true } : undefined);
+    }
+    var marks = [];
+    var prepared = rows.map(function (row, r) {
+      return (row || []).map(function (v, c) {
+        if (SF.isProtectedText(v)) { marks.push([r, c, String(v)]); return String(v); }
+        if (SF.isLongNumber(v)) { var s = String(v); marks.push([r, c, s]); return s; }
+        return v == null ? '' : v;
+      });
+    });
+    var ws = XLSX.utils.aoa_to_sheet(prepared, cellDates ? { cellDates: true } : undefined);
+    marks.forEach(function (m) {
+      var addr = XLSX.utils.encode_cell({ r: m[0], c: m[1] });
+      var cellObj = ws[addr];
+      if (!cellObj) { cellObj = { t: 's', v: m[2] }; ws[addr] = cellObj; }
+      cellObj.t = 's';
+      cellObj.v = m[2];
+      cellObj.z = '@';
+      delete cellObj.w;
+    });
+    return ws;
+  };
+
   SF.sheetsToXLSX = function (sheets, opts) {
     opts = opts || {};
     var wb = XLSX.utils.book_new();
     var used = {};
     sheets.forEach(function (sh) {
-      var ws = XLSX.utils.aoa_to_sheet(sh.aoa && sh.aoa.length ? sh.aoa : [['']], opts.cellDates ? { cellDates: true } : undefined);
+      var ws = SF.aoaToSheetSafe(sh.aoa, opts, !!opts.cellDates);
       XLSX.utils.book_append_sheet(wb, ws, SF.sanitizeSheetName(sh.name, used));
     });
     var wopts = { bookType: 'xlsx', type: 'array', compression: true };

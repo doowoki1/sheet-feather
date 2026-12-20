@@ -19,23 +19,44 @@
   SF.bindDrop($('drop'), $('file-input'), function (files) { loadFile(files[0]); }, { multiple: false });
   SF.bindRedownload();
 
+  function applyBytes(name, u8) {
+    state = { file: null, name: name, bytes: u8, detected: SF.detectEncoding(u8) };
+    $('editor-panel').hidden = false;
+    $('result-panel').hidden = true;
+    $('file-name').textContent = name;
+    $('file-meta').textContent = t('ef.fileMeta', { size: SF.fmtBytes(u8.length) });
+    $('run-btn').disabled = false;
+    $('format-note').textContent = dstNote($('dst-enc').value);
+    decodeAndShow();
+  }
+
   function loadFile(file) {
     if (!file) return;
     SF.setStatus(t('ef.reading'), 'busy');
     SF.readU8(file).then(function (u8) {
-      state = { file: file, name: file.name, bytes: u8, detected: SF.detectEncoding(u8) };
-      $('editor-panel').hidden = false;
-      $('result-panel').hidden = true;
-      $('file-name').textContent = file.name;
-      $('file-meta').textContent = t('ef.fileMeta', { size: SF.fmtBytes(u8.length) });
-      $('run-btn').disabled = false;
-      $('format-note').textContent = dstNote($('dst-enc').value);
-      decodeAndShow();
+      applyBytes(file.name, u8);
       SF.setStatus(t('ef.readOk'), 'ok');
     }).catch(function (err) {
       SF.setStatus(err.message || t('c.readErr'), 'error');
     });
   }
+
+  /* 샘플: 실제 CP949(EUC-KR)로 저장된 글자가 깨진 CSV 바이트를 그대로 불러온다 */
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) & 0xFF;
+    return out;
+  }
+  SF.on('sample-btn', 'click', function () {
+    try {
+      var u8 = b64ToBytes(SF.sample('encoding_b64'));
+      applyBytes(t('ef.sampleName') + '.csv', u8);
+      SF.setStatus(t('ef.sampleOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
+  });
 
   function currentSrcEnc() {
     var v = $('src-enc').value;
@@ -85,7 +106,7 @@
       var dst = $('dst-enc').value;
       var info = DST_INFO[dst];
       var res = SF.encodeText(state.text, dst);
-      var outName = SF.sanitizeFileName(SF.baseName(state.name || state.file.name), 'sheet') + '_' + info.suffix + '.csv';
+      var outName = SF.sanitizeFileName(SF.baseName(state.name), 'sheet') + '_' + info.suffix + '.csv';
       var stats = [
         [t('ef.statSrc'), SF.encLabel(state.detected.enc)],
         [t('ef.statDst'), dstLabel(dst)],

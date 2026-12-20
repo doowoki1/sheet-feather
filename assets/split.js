@@ -25,28 +25,42 @@
     if (!file) return;
     SF.setStatus(t('sp.reading'), 'busy');
     SF.readTable(file, {}).then(function (res) {
-      state = res;
-      state.sheetIdx = 0;
-      $('editor-panel').hidden = false;
-      $('result-panel').hidden = true;
-      $('file-name').textContent = res.name;
-      $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
-      var sel = $('sheet-select');
-      sel.textContent = '';
-      res.sheets.forEach(function (sh, i) {
-        var o = document.createElement('option');
-        o.value = String(i); o.textContent = sh.name;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
-      $('sheet-field').hidden = res.kind !== 'xlsx';
-      $('run-btn').disabled = false;
-      refresh();
+      applyRes(res);
       SF.setStatus(t('sp.readOk'), 'ok');
     }).catch(function (err) {
       SF.setStatus(err.message || t('c.readErr'), 'error');
     });
   }
+
+  function applyRes(res) {
+    state = res;
+    state.sheetIdx = 0;
+    $('editor-panel').hidden = false;
+    $('result-panel').hidden = true;
+    $('file-name').textContent = res.name;
+    $('file-meta').textContent = (res.kind === 'csv' ? t('c.fileCsv') : t('c.fileXlsx')) + ' · ' + t('c.sheetsN', { n: res.sheets.length });
+    var sel = $('sheet-select');
+    sel.textContent = '';
+    res.sheets.forEach(function (sh, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = sh.name;
+      sel.appendChild(o);
+    });
+    sel.value = '0';
+    $('sheet-field').hidden = res.kind !== 'xlsx';
+    $('run-btn').disabled = false;
+    refresh();
+  }
+
+  /* 샘플: 팀별로 나누기 좋은 표를 불러온다 */
+  SF.on('sample-btn', 'click', function () {
+    try {
+      applyRes(SF.tableFromText(SF.sample('split'), t('sp.sampleName') + '.csv'));
+      SF.setStatus(t('sp.sampleOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
+  });
 
   function aoa() { return state.sheets[state.sheetIdx].aoa; }
 
@@ -124,7 +138,7 @@
   function partBytes(rows, header, kind) {
     var sheet = header ? [header].concat(rows) : rows;
     if (kind === 'xlsx') return SF.xlsxBytes([{ name: 'Sheet1', aoa: sheet }]);
-    return SF.csvBytes(sheet, { delimiter: ',', bom: true });
+    return SF.csvBytes(sheet, { delimiter: ',', bom: true, safeFormula: $('csv-safe') && $('csv-safe').checked });
   }
 
   function uniqueName(base, used) {

@@ -137,13 +137,15 @@
         var sname = $('sheet-name').value.trim() || SF.baseName(state.name);
         var used = {};
         var sheetName = SF.sanitizeSheetName(sname, used);
-        var bytes = SF.xlsxBytes([{ name: sheetName, aoa: aoa }]);
+        var protect = $('protect-num') ? $('protect-num').checked : true;
+        var bytes = SF.xlsxBytes([{ name: sheetName, aoa: aoa }], { protect: protect });
+        var pcount = protect ? SF.countProtected(aoa) : 0;
         var outName = SF.sanitizeFileName(SF.baseName(state.name), 'sheet') + '.xlsx';
         SF.setResult({
           bytes: bytes, name: outName, mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           sub: t('ce.subXlsx', { size: SF.fmtBytes(bytes.length) }),
           stats: [[t('ce.statSheet'), 1], [t('ce.statRows'), SF.fmtNum(aoa.length)], [t('ce.statCols'), SF.fmtNum(SF.aoaWidth(aoa))], [t('ce.statEnc'), t('ce.encUtf8xlsx')]],
-          note: t('ce.noteSheetName', { name: sheetName })
+          note: t('ce.noteSheetName', { name: sheetName }) + (pcount ? ' · ' + t('c.protectOn', { n: SF.fmtNum(pcount) }) : '')
         });
         SF.download(bytes, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         SF.setStatus(t('ce.doneXlsx'), 'ok');
@@ -152,13 +154,15 @@
         var delim = $('delim').value;
         if (!delim || delim === 'auto') delim = ',';
         var bom = $('csv-bom').checked;
-        var out = SF.csvBytes(sh.aoa, { delimiter: delim, bom: bom });
+        var safe = $('csv-safe') && $('csv-safe').checked;
+        var out = SF.csvBytes(sh.aoa, { delimiter: delim, bom: bom, safeFormula: safe });
+        var risky = safe ? SF.countFormulaRisky(sh.aoa) : 0;
         var csvName = SF.sanitizeFileName(SF.baseName(state.name), 'book') + (state.sheets.length > 1 ? '_' + SF.sanitizeFileName(sh.name, 'sheet') : '') + '.csv';
         SF.setResult({
           bytes: out, name: csvName, mime: 'text/csv',
           sub: t(bom ? 'ce.subCsvBom' : 'ce.subCsvNoBom', { size: SF.fmtBytes(out.length) }),
           stats: [[t('ce.statSheet'), sh.name], [t('ce.statRows'), SF.fmtNum(sh.aoa.length)], [t('ce.statCols'), SF.fmtNum(SF.aoaWidth(sh.aoa))], [t('ce.delim'), SF.delimLabel(delim)]],
-          note: bom ? t('ce.noteBomOn') : t('ce.noteBomOff')
+          note: (bom ? t('ce.noteBomOn') : t('ce.noteBomOff')) + (risky ? ' · ' + t('c.csvSafeOn', { n: SF.fmtNum(risky) }) : '')
         });
         SF.download(out, csvName, 'text/csv');
         SF.setStatus(t('ce.doneCsv'), 'ok');

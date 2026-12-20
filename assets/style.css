@@ -754,3 +754,36 @@ table.ed-grid td.ed-rowact .row-del {
   color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; line-height: 1.2;
 }
 table.ed-grid td.ed-rowact .row-del:hover { color: var(--err); background: var(--err-soft); }
+
+/* ── v11: 샘플 바 · 보조 필드 · 신규 도구 색상 ────────────── */
+.tone-9 { background: linear-gradient(135deg, #7c2d12, #fb923c); }
+.tone-10 { background: linear-gradient(135deg, #9d174d, #f472b6); }
+.tone-11 { background: linear-gradient(135deg, #3f6212, #a3e635); }
+.sample-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 2px 0 0; padding: 10px 12px; border: 1px dashed var(--brand-line);
+  border-radius: 14px; background: #f8fcf9;
+}
+.sample-bar .note { margin: 0; }
+.drop-kicker { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; color: var(--brand-ink); }
+.drop-compact .drop-kicker { margin-bottom: 2px; }
+.paste-drops { margin-top: 12px; }
+.paste-drops .paste-panel .textarea { min-height: 64px; }
+.sub-field {
+  margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--bg);
+}
+.sub-field .field-label { display: block; margin-top: 8px; }
+.sub-field .field-label:first-child { margin-top: 0; }
+.sub-field .input, .sub-field .select { width: 100%; margin-top: 4px; }
+.sub-field .key-cols { margin-top: 4px; }
+.ed-hidden-info { margin: 6px 0 0; color: var(--brand-ink); font-weight: 700; }
+.ed-hidden-info:empty { display: none; }
+.stat-card.ok { background: #eefbf3; border-color: #bfe8d0; }
+.stat-card.ok .v { color: #15803d; }
+.stat-card.warn { background: #fffbeb; border-color: #f5e0ad; }
+.stat-card.warn .v { color: #b45309; }
+@media (max-width: 640px) {
+  .sample-bar { flex-direction: column; align-items: stretch; }
+  .sample-bar .btn { width: 100%; }
+}

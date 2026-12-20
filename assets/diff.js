@@ -33,28 +33,8 @@
     if (!file) return;
     SF.setStatus(t(slot === 'a' ? 'df.readingA' : 'df.readingB'), 'busy');
     SF.readTable(file, {}).then(function (res) {
-      res.sheetIdx = 0;
-      state[slot] = res;
-      var pre = slot === 'a' ? 'a' : 'b';
-      $('file-' + pre + '-name').textContent = res.name;
-      $('file-' + pre + '-meta').textContent = t('df.fileMeta', {
-        kind: res.kind === 'csv' ? 'CSV' : 'Excel',
-        n: res.sheets.length, rows: SF.fmtNum(res.sheets[0].aoa.length)
-      });
-      var sel = $('sheet-' + pre);
-      sel.textContent = '';
-      res.sheets.forEach(function (sh, i) {
-        var o = document.createElement('option');
-        o.value = String(i); o.textContent = sh.name;
-        sel.appendChild(o);
-      });
-      sel.value = '0';
-      $('sheet-' + pre + '-field').hidden = res.kind !== 'xlsx';
-      $('editor-panel').hidden = false;
-      if (slot === 'a') populateKeyCols();
-      refreshInfo();
+      applySlot(slot, res);
       if (state.a && state.b) {
-        $('run-btn').disabled = false;
         SF.setStatus(t('df.bothOk'), 'ok');
       } else {
         SF.setStatus(t(slot === 'a' ? 'df.gotA' : 'df.gotB'), 'ok');
@@ -63,6 +43,41 @@
       SF.setStatus(err.message || t('c.readErr'), 'error');
     });
   }
+
+  function applySlot(slot, res) {
+    res.sheetIdx = 0;
+    state[slot] = res;
+    var pre = slot === 'a' ? 'a' : 'b';
+    $('file-' + pre + '-name').textContent = res.name;
+    $('file-' + pre + '-meta').textContent = t('df.fileMeta', {
+      kind: res.kind === 'csv' ? 'CSV' : 'Excel',
+      n: res.sheets.length, rows: SF.fmtNum(res.sheets[0].aoa.length)
+    });
+    var sel = $('sheet-' + pre);
+    sel.textContent = '';
+    res.sheets.forEach(function (sh, i) {
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = sh.name;
+      sel.appendChild(o);
+    });
+    sel.value = '0';
+    $('sheet-' + pre + '-field').hidden = res.kind !== 'xlsx';
+    $('editor-panel').hidden = false;
+    if (slot === 'a') populateKeyCols();
+    refreshInfo();
+    if (state.a && state.b) $('run-btn').disabled = false;
+  }
+
+  /* 샘플: 원본 A·변경 후 B 두 표를 한 번에 불러온다 */
+  SF.on('sample-btn', 'click', function () {
+    try {
+      applySlot('a', SF.tableFromText(SF.sample('diff_a'), t('df.sampleA') + '.csv'));
+      applySlot('b', SF.tableFromText(SF.sample('diff_b'), t('df.sampleB') + '.csv'));
+      SF.setStatus(t('df.sampleOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
+  });
 
   function getAoa(slot) {
     var st = state[slot];

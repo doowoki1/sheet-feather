@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-zRRCGKPXNN8hy2L2zuliSQ+25fMjoWoZdNXDRLUHHI8=&#x27; &#x27;sha256-PWsfeYyhygZA66H0HdqV6gvjAvEwvQ9t/GMnQX9jdGw=&#x27; &#x27;sha256-q5OnwHpWhCm4llIZWqMGRzjx/MtngyAP9G0uSQwAQ/M=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-zRRCGKPXNN8hy2L2zuliSQ+25fMjoWoZdNXDRLUHHI8=&#x27; &#x27;sha256-b7X1CDcpLxhChHODHI5Hv3vYqTxGLfy+C9QHeSs3tJQ=&#x27; &#x27;sha256-q5OnwHpWhCm4llIZWqMGRzjx/MtngyAP9G0uSQwAQ/M=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>オンライン表ビューアー・かんたん編集 — 貼り付け・並べ替え・絞り込み・検索置換 | SheetFeather</title>
 <meta name="description" content="CSV・Excel の表を貼り付けるかアップロードし、ブラウザ上でセルを直接編集。列の並べ替え、リアルタイム検索、検索と置換、行列の反転、列の削除のあと XLSX・CSV で保存できます。アップロード不要でブラウザ内処理。">
@@ -30,9 +30,10 @@
 <meta name="twitter:title" content="オンライン表ビューアー・かんたん編集 — 貼り付け・並べ替え・絞り込み・検索置換 | SheetFeather">
 <meta name="twitter:description" content="CSV・Excel の表を貼り付けるかアップロードし、ブラウザ上でセルを直接編集。列の並べ替え、リアルタイム検索、検索と置換、行列の反転、列の削除のあと XLSX・CSV で保存できます。アップロード不要でブラウザ内処理。">
 <meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -88,10 +89,10 @@
     },
     {
       "@type": "Question",
-      "name": "行列の反転や列の削除もできますか？",
+      "name": "行列の反転や列の削除・非表示もできますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "はい。行列の反転は行と列を入れ替え、列見出しの ✕ で 1 列ずつ、またはチェックボックスで選んだ複数列をまとめて削除できます。"
+        "text": "はい。行列の反転は行と列を入れ替え、列見出しの ✕ で 1 列ずつ、またはチェックボックスで選んだ複数列をまとめて削除できます。チェックした列は非表示ボタンで画面上から隠し、すべて表示ボタンで元に戻せます。"
       }
     },
     {
@@ -99,7 +100,7 @@
       "name": "編集した表はどの形式で保存できますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "XLSX（Excel ブック）または CSV（UTF-8 BOM）を選んでダウンロードできます。複数シートの Excel ブックでは、現在選んでいるシートだけが元のシート名のまま新しいファイルに保存されます。処理はすべてブラウザ内で行われます。"
+        "text": "XLSX（Excel ブック）または CSV（UTF-8 BOM）を選んでダウンロードできます。通常の保存ボタンは現在編集しているシートだけを元のシート名のまま保存し、すべてのシートを XLSX で保存ボタンは編集したすべてのシートの変更を反映して元のシート名のまま 1 つのファイルに保存します。隠した列は結果から除外されます。処理はすべてブラウザ内で行われます。"
       }
     },
     {
@@ -147,9 +148,9 @@
 <div class="topline"><div class="wrap"><span><b>送信 0% · Excel・CSV が端末の外に出ません</b></span><span class="dot opt-hide" aria-hidden="true">·</span><span class="opt-hide">登録不要 · 無料 · 無制限</span><span class="spacer" aria-hidden="true"></span><a href="https://imgfeather.com/ja/" rel="noopener">ImgFeather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/ja/" rel="noopener">MP3Feather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/ja/" rel="noopener">ClipFeather ↗</a></div></div>
 <header class="site-header">
   <div class="wrap nav-bar">
-    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>Excel・CSV ツール 9 種</small></a>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>Excel・CSV ツール 11 種</small></a>
     <nav class="nav-links" aria-label="ツールメニュー">
-      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-controls="dd-tools">データツール <span class="caret" aria-hidden="true">▾</span></button><div class="dd-menu" id="dd-tools" hidden><p class="dd-title">データツール</p><div class="dd-grid"><a href="csv-excel.html"><span class="dd-ico tone-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9.5 4.5v15"/><path d="M12.6 12h6.6M17.4 10.2 19.2 12l-1.8 1.8"/></svg></span><span class="dd-label">CSV ↔ Excel 変換</span></a><a href="to-json-md.html"><span class="dd-ico tone-2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 4c-1.7 0-2.6.9-2.6 2.6v2.2c0 1.5-.8 2.5-2.4 3.2 1.6.7 2.4 1.7 2.4 3.2v2.2c0 1.7.9 2.6 2.6 2.6"/><path d="M15.2 4c1.7 0 2.6.9 2.6 2.6v2.2c0 1.5.8 2.5 2.4 3.2-1.6.7-2.4 1.7-2.4 3.2v2.2c0 1.7-.9 2.6-2.6 2.6"/><path d="M10.6 9.6 12 11l1.4-1.4M10.6 14.4 12 13l1.4 1.4"/></svg></span><span class="dd-label">Excel/CSV → JSON・Markdown・HTML・SQL</span></a><a href="encoding-fix.html"><span class="dd-ico tone-3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M9 12.4a3.2 3.2 0 0 1 5.6-.8"/><path d="M14.6 9.4v2.4h-2.4"/><path d="M15 15.6a3.2 3.2 0 0 1-5.6.8"/><path d="M9.4 18.6V16.2h2.4"/></svg></span><span class="dd-label">CSV 文字化け修復</span></a><a href="merge.html"><span class="dd-ico tone-4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10.5" height="6" rx="1.8"/><rect x="3" y="14.5" width="10.5" height="6" rx="1.8"/><path d="M13.5 6.5h3a2 2 0 0 1 2 2v1.2M13.5 17.5h3a2 2 0 0 0 2-2v-1.2"/><path d="M18.5 9.7v4.6M16.9 12.7l1.6 1.6 1.6-1.6"/></svg></span><span class="dd-label">Excel・CSV 結合</span></a><a href="split.html"><span class="dd-ico tone-5" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.8"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.8"/><path d="M12 3v18" stroke-dasharray="2.2 2.2"/><path d="M5.4 12h1.4M17.2 12h1.4"/></svg></span><span class="dd-label">Excel・CSV 分割</span></a><a href="dedupe.html"><span class="dd-ico tone-6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16l-6 7v5.5l-4 2v-7.5z"/><path d="M8.4 10.2h4"/></svg></span><span class="dd-label">重複行の削除・データ整理</span></a><a href="masking.html"><span class="dd-ico tone-7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.6-6.3 9-6.3S21 12 21 12s-3.6 6.3-9 6.3S3 12 3 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15"/></svg></span><span class="dd-label">個人情報の一括マスキング</span></a><a href="diff.html"><span class="dd-ico tone-8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="16" rx="1.8"/><rect x="13" y="4" width="7.5" height="16" rx="1.8"/><path d="M5.6 8.5h3.2M5.6 12h2.2M5.6 15.5h2.2M15.2 8.5h3.2M15.2 12h3.2M15.2 15.5h2"/></svg></span><span class="dd-label">2 つの Excel・CSV を比較</span></a><a href="editor.html" aria-current="page"><span class="dd-ico tone-9" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M9.5 4.5v15"/><path d="m12.6 15.6 1.5-3.6 1.5 3.6M13.1 14.6h2"/><path d="M17.4 11v4.4M17.4 15.4l-1.3-1.3M17.4 15.4l1.3-1.3" transform="translate(0 .2) scale(.93)"/></svg></span><span class="dd-label">オンライン表ビューアー・かんたん編集</span></a></div></div></div>
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-controls="dd-tools">データツール <span class="caret" aria-hidden="true">▾</span></button><div class="dd-menu" id="dd-tools" hidden><p class="dd-title">データツール</p><div class="dd-grid"><a href="csv-excel.html"><span class="dd-ico tone-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9.5 4.5v15"/><path d="M12.6 12h6.6M17.4 10.2 19.2 12l-1.8 1.8"/></svg></span><span class="dd-label">CSV ↔ Excel 変換</span></a><a href="to-json-md.html"><span class="dd-ico tone-2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 4c-1.7 0-2.6.9-2.6 2.6v2.2c0 1.5-.8 2.5-2.4 3.2 1.6.7 2.4 1.7 2.4 3.2v2.2c0 1.7.9 2.6 2.6 2.6"/><path d="M15.2 4c1.7 0 2.6.9 2.6 2.6v2.2c0 1.5.8 2.5 2.4 3.2-1.6.7-2.4 1.7-2.4 3.2v2.2c0 1.7-.9 2.6-2.6 2.6"/><path d="M10.6 9.6 12 11l1.4-1.4M10.6 14.4 12 13l1.4 1.4"/></svg></span><span class="dd-label">Excel/CSV → JSON・Markdown・HTML・SQL</span></a><a href="encoding-fix.html"><span class="dd-ico tone-3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M9 12.4a3.2 3.2 0 0 1 5.6-.8"/><path d="M14.6 9.4v2.4h-2.4"/><path d="M15 15.6a3.2 3.2 0 0 1-5.6.8"/><path d="M9.4 18.6V16.2h2.4"/></svg></span><span class="dd-label">CSV 文字化け修復</span></a><a href="merge.html"><span class="dd-ico tone-4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10.5" height="6" rx="1.8"/><rect x="3" y="14.5" width="10.5" height="6" rx="1.8"/><path d="M13.5 6.5h3a2 2 0 0 1 2 2v1.2M13.5 17.5h3a2 2 0 0 0 2-2v-1.2"/><path d="M18.5 9.7v4.6M16.9 12.7l1.6 1.6 1.6-1.6"/></svg></span><span class="dd-label">Excel・CSV 結合</span></a><a href="split.html"><span class="dd-ico tone-5" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.8"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.8"/><path d="M12 3v18" stroke-dasharray="2.2 2.2"/><path d="M5.4 12h1.4M17.2 12h1.4"/></svg></span><span class="dd-label">Excel・CSV 分割</span></a><a href="dedupe.html"><span class="dd-ico tone-6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16l-6 7v5.5l-4 2v-7.5z"/><path d="M8.4 10.2h4"/></svg></span><span class="dd-label">重複行の削除・データ整理</span></a><a href="masking.html"><span class="dd-ico tone-7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.6-6.3 9-6.3S21 12 21 12s-3.6 6.3-9 6.3S3 12 3 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15"/></svg></span><span class="dd-label">個人情報の一括マスキング</span></a><a href="diff.html"><span class="dd-ico tone-8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="16" rx="1.8"/><rect x="13" y="4" width="7.5" height="16" rx="1.8"/><path d="M5.6 8.5h3.2M5.6 12h2.2M5.6 15.5h2.2M15.2 8.5h3.2M15.2 12h3.2M15.2 15.5h2"/></svg></span><span class="dd-label">2 つの Excel・CSV を比較</span></a><a href="editor.html" aria-current="page"><span class="dd-ico tone-9" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M9.5 4.5v15"/><path d="m12.6 15.6 1.5-3.6 1.5 3.6M13.1 14.6h2"/><path d="M17.4 11v4.4M17.4 15.4l-1.3-1.3M17.4 15.4l1.3-1.3" transform="translate(0 .2) scale(.93)"/></svg></span><span class="dd-label">オンライン表ビューアー・かんたん編集</span></a><a href="vlookup.html"><span class="dd-ico tone-10" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="8" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="8" height="6.5" rx="1.6"/><path d="M10.5 7.2h3"/><rect x="2.5" y="14" width="19" height="6.5" rx="1.6"/><path d="M6 17.2h12"/></svg></span><span class="dd-label">VLOOKUP · キーで 2 つの表を結合</span></a><a href="cleaner.html"><span class="dd-ico tone-11" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h8.5M4.5 12h7M4.5 17.5h5.5"/><path d="m13.8 15.2 2.3 2.3 4.4-5.2"/><path d="M14.5 6.5h5M17.2 4.2l.5 2.3 2.3.5-2.3.5-.5 2.3-.5-2.3-2.3-.5 2.3-.5z"/></svg></span><span class="dd-label">データクリーナー</span></a></div></div></div>
       <a class="nav-link" href="./#faq">よくある質問</a>
       <a class="nav-link" href="about.html">About</a>
     </nav>
@@ -182,24 +183,32 @@
   <div class="field"><button class="btn btn-ghost btn-block" id="delete-cols-btn" type="button">選択した列を削除</button>
     <p class="note">列見出しのチェックボックスで選んだ列を削除するか、見出しの ✕ で 1 列ずつ削除します。</p>
   </div>
+  <div class="field"><span class="field-label">列の非表示・表示</span>
+    <button class="btn btn-ghost btn-block" id="hide-cols-btn" type="button">選択した列を隠す</button>
+    <button class="btn btn-ghost btn-block" id="show-cols-btn" type="button" disabled>隠した列をすべて表示</button>
+    <p class="note">チェックした列を隠します。隠した列は画面上でのみ非表示になり、保存時は結果から除外されます。</p>
+  </div>
   <div class="field"><span class="field-label">保存</span>
     <button class="btn btn-primary btn-block" id="save-xlsx" type="button" disabled>XLSX で保存</button>
+    <button class="btn btn-ghost btn-block" id="save-all-xlsx" type="button" disabled>すべてのシートを XLSX で保存（編集を反映）</button>
+    <p class="note">編集したシートは変更を反映し、開いていないシートは元のまま、元のシート名でまとめて保存します。隠した列は除外されます。</p>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>CSV で保存</button>
-    <p class="note ed-save-warn">表ビューアー・かんたん編集専用 — 数式（計算値に変換）・書式・列幅・結合セル・グラフ・他のシートは保持されず、保存時は現在選択しているシートだけが新しいファイルに保存されます。</p>
+    <label class="check" style="margin-top:8px"><input type="checkbox" id="csv-safe"><span>CSV 保存時に数式インジェクションを防止<small>=, +, -, @ で始まるセルの先頭に ' を付け、Excel で数式として実行されないようにします。</small></span></label>
+    <p class="note ed-save-warn">表ビューアー・かんたん編集専用 — 数式（計算値に変換）・書式・列幅・結合セル・グラフ・他のシートは保持されません。通常の保存は現在選択しているシートだけを新しいファイルに保存し、すべてのシートを XLSX で保存は編集したすべてのシートの変更を反映して元のシート名のまま保存します。隠した列は除外されます。</p>
   </div>
   <div class="field"><button class="btn btn-ghost btn-sm btn-block" id="reset-btn" type="button" disabled>最初の状態に戻す</button></div>
 </div>
     </aside>
     <section class="stack">
-<div class="notice ed-warn" id="editor-warn" role="note"><b>表ビューアー・かんたん編集専用：</b>セルの値のみを扱い、数式（計算値に変換）・書式・列幅・結合セル・グラフ・他のシートは保持されません。保存時は現在選択しているこのシートだけが新しいファイルに保存されます。</div>
+<div class="notice ed-warn" id="editor-warn" role="note"><b>表ビューアー・かんたん編集専用：</b>セルの値のみを扱い、数式（計算値に変換）・書式・列幅・結合セル・グラフ・他のシートは保持されません。通常の保存ボタンは現在選択しているこのシートだけを新しいファイルに保存し、すべてのシートを XLSX で保存ボタンは編集したシートの変更をすべて反映して元のシート名のまま 1 つのファイルに保存します。隠した列は保存時に除外されます。</div>
 <div class="panel" id="drop-panel">
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="編集する CSV・Excel ファイルをドラッグ＆ドロップ">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <strong>編集する CSV・Excel ファイルをドラッグ＆ドロップ</strong>
-    <span class="hint">CSV · TSV · TXT · XLSX · XLS — 下の欄に表を直接貼り付けてもかまいません</span>
+    <span class="hint">CSV · TSV · TXT · XLSX · XLS · ODS — 下の欄に表を直接貼り付けてもかまいません</span>
     <span class="drop-pill" aria-hidden="true">ファイルを選択</span>
     <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>ファイルはこの端末内だけで処理されます</span>
-    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" aria-label="編集する CSV・Excel ファイルをドラッグ＆ドロップ">
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="ファイルを選択 — 編集する CSV・Excel ファイルをドラッグ＆ドロップ">
   </div>
 </div>
 <div class="panel paste-panel" id="paste-panel">
@@ -218,6 +227,7 @@
     <select class="select" id="sheet-select"><option>先にファイルをアップロードしてください</option></select></div>
   <dl class="info-grid" id="info-grid"></dl>
   <p class="note ed-hint">セルをクリックしてそのまま入力できます。Enter で下のセル、Tab で右のセルへ移動します。Ctrl+Z / Ctrl+Y で元に戻す・やり直しができます。</p>
+  <p class="note ed-hidden-info" id="hidden-info" role="status"></p>
   <div class="ed-toolbar">
     <div class="btn-row ed-actions">
       <button class="btn btn-ghost btn-sm" id="undo-btn" type="button" disabled>↶ 元に戻す</button>
@@ -246,7 +256,7 @@
   </div>
 <section class="section steps">
 <h2>使い方</h2>
-<ol><li>CSV・Excel ファイルをアップロードするか、Excel・Google スプレッドシートからコピーした表を貼り付け欄に貼り付けます（Ctrl+V）。シートが複数ある Excel ファイルはシート選択で編集するシートを選びます。</li><li>表が開いたらセルをクリックして値を直し、列名をクリックして並べ替え、検索欄で行を絞り込みます。元に戻す・やり直し（Ctrl+Z / Ctrl+Y）、行の追加・削除、ページ移動もできます。</li><li>検索と置換・行列の反転・選択した列の削除で表を整えたら、XLSX または CSV で保存します。保存時は現在のシートだけが新しいファイルになり、数式や書式などは保持されません。</li></ol>
+<ol><li>CSV・Excel ファイルをアップロードするか、Excel・Google スプレッドシートからコピーした表を貼り付け欄に貼り付けます（Ctrl+V）。シートが複数ある Excel ファイルはシート選択で編集するシートを選びます。</li><li>表が開いたらセルをクリックして値を直し、列名をクリックして並べ替え、検索欄で行を絞り込みます。元に戻す・やり直し（Ctrl+Z / Ctrl+Y）、行の追加・削除、ページ移動もできます。</li><li>検索と置換・行列の反転・選択した列の削除・非表示で表を整えたら、XLSX または CSV で保存します。通常の保存は現在のシートだけを保存し、すべてのシートを XLSX で保存ボタンは編集したすべてのシートを元のシート名のまま 1 つのファイルに保存します（隠した列は除外、数式や書式などは保持されません）。</li></ol>
 </section>
 <section class="section">
 <h2>よくある質問 — オンライン表ビューアー・かんたん編集</h2>
@@ -254,8 +264,8 @@
 <details open><summary>Excel や Google スプレッドシートからコピーした表をそのまま貼れますか？</summary><p>はい。Excel・Google スプレッドシートで範囲をコピーし、貼り付け欄に Ctrl+V で貼り付けるか、ページ上で Ctrl+V を押すと、タブ・カンマ区切りを自動判別して表として開きます。</p></details>
 <details><summary>セルを編集すると元のファイルは変わりますか？</summary><p>いいえ。ファイルはブラウザのメモリ内でのみ編集され、元のファイルはそのまま残ります。編集結果は新しい XLSX または CSV として保存します。</p></details>
 <details><summary>並べ替え・絞り込み・検索と置換はどう使いますか？</summary><p>列名をクリックすると昇順 → 降順 → 元の順序に切り替わります。検索欄に入力すると即座に行が絞り込まれ、検索と置換では大文字・小文字を区別するか選べます。</p></details>
-<details><summary>行列の反転や列の削除もできますか？</summary><p>はい。行列の反転は行と列を入れ替え、列見出しの ✕ で 1 列ずつ、またはチェックボックスで選んだ複数列をまとめて削除できます。</p></details>
-<details><summary>編集した表はどの形式で保存できますか？</summary><p>XLSX（Excel ブック）または CSV（UTF-8 BOM）を選んでダウンロードできます。複数シートの Excel ブックでは、現在選んでいるシートだけが元のシート名のまま新しいファイルに保存されます。処理はすべてブラウザ内で行われます。</p></details>
+<details><summary>行列の反転や列の削除・非表示もできますか？</summary><p>はい。行列の反転は行と列を入れ替え、列見出しの ✕ で 1 列ずつ、またはチェックボックスで選んだ複数列をまとめて削除できます。チェックした列は非表示ボタンで画面上から隠し、すべて表示ボタンで元に戻せます。</p></details>
+<details><summary>編集した表はどの形式で保存できますか？</summary><p>XLSX（Excel ブック）または CSV（UTF-8 BOM）を選んでダウンロードできます。通常の保存ボタンは現在編集しているシートだけを元のシート名のまま保存し、すべてのシートを XLSX で保存ボタンは編集したすべてのシートの変更を反映して元のシート名のまま 1 つのファイルに保存します。隠した列は結果から除外されます。処理はすべてブラウザ内で行われます。</p></details>
 <details><summary>数式や書式もそのまま残りますか？</summary><p>いいえ。表ビューアー・かんたん編集専用としてセルの値だけを扱います。数式は計算値に変換され、書式・列幅・結合セル・グラフ・他のシートは保持されません。一方、編集していないセルの数値・日付・真偽値の型はそのまま保存されます。</p></details>
 <details><summary>500 行を超える大きな表も編集できますか？</summary><p>はい。100 行ごとのページに分けて、前へ・次へボタンで 501 行目以降もそのまま開いて編集できます。セル編集・行の追加/削除・列削除・検索置換・並べ替え・行列反転は、元に戻す（Ctrl+Z）とやり直し（Ctrl+Y）で戻せます。</p></details>
 </div>
@@ -273,11 +283,11 @@
 <footer class="site-footer">
  <div class="wrap foot-inner">
   <div class="foot-top">
-   <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>Excel・CSV ツール 9 種</small></a><p>ブラウザ内だけで動く無料 Excel・CSV データツール 9 種。登録も透かしもアップロードもありません。</p></div>
-   <div class="foot-cols"><div><p class="foot-title">データツール</p><nav class="foot-links" aria-label="データツール"><a href="csv-excel.html">CSV ↔ Excel 変換</a><a href="to-json-md.html">Excel/CSV → JSON・Markdown・HTML・SQL</a><a href="encoding-fix.html">CSV 文字化け修復</a><a href="merge.html">Excel・CSV 結合</a><a href="split.html">Excel・CSV 分割</a><a href="dedupe.html">重複行の削除・データ整理</a><a href="masking.html">個人情報の一括マスキング</a><a href="diff.html">2 つの Excel・CSV を比較</a><a href="editor.html">オンライン表ビューアー・かんたん編集</a></nav></div><div><p class="foot-title">ポリシー</p><nav class="foot-links" aria-label="ポリシー">
+   <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>Excel・CSV ツール 11 種</small></a><p>ブラウザ内だけで動く無料 Excel・CSV データツール 11 種。登録も透かしもアップロードもありません。</p></div>
+   <div class="foot-cols"><div><p class="foot-title">データツール</p><nav class="foot-links" aria-label="データツール"><a href="csv-excel.html">CSV ↔ Excel 変換</a><a href="to-json-md.html">Excel/CSV → JSON・Markdown・HTML・SQL</a><a href="encoding-fix.html">CSV 文字化け修復</a><a href="merge.html">Excel・CSV 結合</a><a href="split.html">Excel・CSV 分割</a><a href="dedupe.html">重複行の削除・データ整理</a><a href="masking.html">個人情報の一括マスキング</a><a href="diff.html">2 つの Excel・CSV を比較</a><a href="editor.html">オンライン表ビューアー・かんたん編集</a><a href="vlookup.html">VLOOKUP · キーで 2 つの表を結合</a><a href="cleaner.html">データクリーナー</a></nav></div><div><p class="foot-title">ポリシー</p><nav class="foot-links" aria-label="ポリシー">
 <a href="about.html">About</a><a href="privacy.html">プライバシーポリシー</a><a href="terms.html">利用規約</a></nav></div></div>
   </div>
-  <nav class="foot-links foot-legal" aria-label="姉妹サイト"><a href="privacy.html">プライバシーポリシー</a><span aria-hidden="true">·</span><a href="terms.html">利用規約</a><span aria-hidden="true">·</span><a href="https://imgfeather.com/ja/" rel="noopener">ImgFeather (imgfeather.com) ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/ja/" rel="noopener">MP3Feather ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/ja/" rel="noopener">ClipFeather ↗</a></nav>
+  <nav class="foot-links foot-legal" aria-label="姉妹サイト"><a href="https://imgfeather.com/ja/" rel="noopener">ImgFeather (imgfeather.com) ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/ja/" rel="noopener">MP3Feather ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/ja/" rel="noopener">ClipFeather ↗</a></nav>
   <nav class="foot-links foot-lang" aria-label="言語"><a href="../editor.html" hreflang="ko" lang="ko">한국어</a><span aria-hidden="true">·</span><a href="../en/editor.html" hreflang="en" lang="en">English</a><span aria-hidden="true">·</span><a href="editor.html" hreflang="ja" lang="ja" aria-current="true">日本語</a></nav>
   <p class="foot-copy">© 2026 SheetFeather · すべての処理はブラウザ内で実行されます。</p>
  </div>

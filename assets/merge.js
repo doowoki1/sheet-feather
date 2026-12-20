@@ -24,6 +24,28 @@
     refresh();
   }
 
+  function addSample(text, name) {
+    var res = SF.tableFromText(text, name);
+    items.push({
+      id: uid++, file: null, name: name, kind: 'csv', bytes: res.bytes,
+      sheets: res.sheets, sheetIdx: 0, allSheets: false
+    });
+  }
+
+  /* 샘플: 이어붙이기 예제 파일 2개를 목록에 불러온다 */
+  SF.on('sample-btn', 'click', function () {
+    try {
+      addSample(SF.sample('merge_a'), t('mg.sampleA') + '.csv');
+      addSample(SF.sample('merge_b'), t('mg.sampleB') + '.csv');
+      renderList();
+      refresh();
+      $('editor-panel').hidden = items.length === 0;
+      SF.setStatus(t('mg.sampleOk'), 'ok');
+    } catch (err) {
+      SF.setStatus((err && err.message) || t('c.readErr'), 'error');
+    }
+  });
+
   function addFiles(files) {
     SF.setStatus(t('mg.readingN', { n: files.length }), 'busy');
     var chain = Promise.resolve();
@@ -285,7 +307,7 @@
         mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
         sub = t('mg.subXlsx', { n: res.sheets.length, size: SF.fmtBytes(bytes.length) });
       } else {
-        bytes = SF.csvBytes(res.sheets[0].aoa, { delimiter: ',', bom: true });
+        bytes = SF.csvBytes(res.sheets[0].aoa, { delimiter: ',', bom: true, safeFormula: $('csv-safe') && $('csv-safe').checked });
         name = base + '.csv';
         mime = 'text/csv';
         sub = t('mg.subCsv', { size: SF.fmtBytes(bytes.length) });

@@ -208,7 +208,8 @@
       var base = SF.sanitizeFileName(SF.baseName(state.name), 'sheet');
       var bytes, outName, mime;
       if (fmt === 'csv') {
-        bytes = SF.csvBytes(out, { delimiter: ',', bom: true });
+        var safe = $('csv-safe') && $('csv-safe').checked;
+        bytes = SF.csvBytes(out, { delimiter: ',', bom: true, safeFormula: safe });
         outName = base + '_cleaned.csv'; mime = 'text/csv';
       } else {
         bytes = SF.xlsxBytes([{ name: 'cleaned', aoa: out }]);

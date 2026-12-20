@@ -1,7 +1,7 @@
 {
-  "name": "SheetFeather — 엑셀·CSV 데이터 도구 9종",
+  "name": "SheetFeather — 엑셀·CSV 데이터 도구 11종",
   "short_name": "SheetFeather",
-  "description": "CSV ↔ Excel 변환, JSON·Markdown·HTML·SQL 변환, 인코딩 복구, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 파일 비교, 온라인 표 편집기. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.",
+  "description": "CSV ↔ Excel 변환, JSON·Markdown·HTML·SQL 변환, 인코딩 복구, VLOOKUP 병합, 데이터 클리너, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 파일 비교, 온라인 표 편집기. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -51,6 +51,14 @@
     {
       "name": "개인정보 마스킹",
       "url": "./masking.html"
+    },
+    {
+      "name": "VLOOKUP 병합",
+      "url": "./vlookup.html"
+    },
+    {
+      "name": "데이터 클리너",
+      "url": "./cleaner.html"
     }
   ]
 }

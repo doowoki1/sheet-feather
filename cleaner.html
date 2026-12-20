@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-rLbWfLzu2lRlI5XRZ7I6+Tgm5M92VHU8ZhA/+Dvx2H8=&#x27; &#x27;sha256-BF+cjvNwiutHRhV4/cMujMhTdQQMgdTkiItaefD4IQY=&#x27; &#x27;sha256-q/6V7h3GVYCX3euVj6r6YK5huzbfYEpYajK3+cPaN9Y=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>데이터 클리너 — 공백·빈 행열·대소문자·열 나누기·합치기·수식 방지 | SheetFeather</title>
+<meta name="description" content="앞뒤·연속 공백 정리, 빈 행·빈 열 제거, 대소문자 변환, 구분자로 열 나누기, 여러 열 합치기, 수식 주입 방지를 한 번에 적용하고 XLSX·CSV로 저장합니다. 서버 업로드 없이 브라우저에서 처리.">
+<meta name="keywords" content="데이터 클리너, 공백 제거, 빈 행 삭제, 대소문자 변환, 열 나누기, 열 합치기, 수식 주입 방지, CSV 정리, 표 정리">
+<link rel="canonical" href="https://doowoki1.github.io/sheet-feather/cleaner.html">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" hreflang="ko" href="https://doowoki1.github.io/sheet-feather/cleaner.html">
+<link rel="alternate" hreflang="en" href="https://doowoki1.github.io/sheet-feather/en/cleaner.html">
+<link rel="alternate" hreflang="ja" href="https://doowoki1.github.io/sheet-feather/ja/cleaner.html">
+<link rel="alternate" hreflang="x-default" href="https://doowoki1.github.io/sheet-feather/cleaner.html">
+<meta name="theme-color" content="#14532d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SheetFeather">
+<meta property="og:title" content="데이터 클리너 — 공백·빈 행열·대소문자·열 나누기·합치기·수식 방지 | SheetFeather">
+<meta property="og:description" content="앞뒤·연속 공백 정리, 빈 행·빈 열 제거, 대소문자 변환, 구분자로 열 나누기, 여러 열 합치기, 수식 주입 방지를 한 번에 적용하고 XLSX·CSV로 저장합니다. 서버 업로드 없이 브라우저에서 처리.">
+<meta property="og:url" content="https://doowoki1.github.io/sheet-feather/cleaner.html">
+<meta property="og:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SheetFeather — Excel · CSV local tools">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="데이터 클리너 — 공백·빈 행열·대소문자·열 나누기·합치기·수식 방지 | SheetFeather">
+<meta name="twitter:description" content="앞뒤·연속 공백 정리, 빈 행·빈 열 제거, 대소문자 변환, 구분자로 열 나누기, 여러 열 합치기, 수식 주입 방지를 한 번에 적용하고 XLSX·CSV로 저장합니다. 서버 업로드 없이 브라우저에서 처리.">
+<meta name="twitter:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="assets/style.css?v=4">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SheetFeather 데이터 클리너",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript and HTML5",
+  "url": "https://doowoki1.github.io/sheet-feather/cleaner.html",
+  "description": "앞뒤·연속 공백 정리, 빈 행·빈 열 제거, 대소문자 변환, 구분자로 열 나누기, 여러 열 합치기, 수식 주입 방지를 한 번에 적용하고 XLSX·CSV로 저장합니다. 서버 업로드 없이 브라우저에서 처리.",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SheetFeather",
+    "url": "https://doowoki1.github.io/sheet-feather/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "어떤 순서로 정리가 적용되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "① 공백 정리 → ② 빈 행·빈 열 제거 → ③ 대소문자 변환 → ④ 열 나누기 → ⑤ 열 합치기 → ⑥ 수식 주입 방지 순서로 체크한 항목만 적용합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "첫 줄(헤더)도 바뀌나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "'첫 줄을 헤더로 유지'를 켜면 헤더 줄은 공백 정리만 하고, 대소문자 변환·열 나누기·열 합치기에서 제외합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "수식 주입 방지는 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "=, +, -, @로 시작하는 셀이 Excel에서 수식으로 실행되지 않도록 앞에 작은따옴표(')를 붙입니다. CSV를 다른 사람에게 보내기 전에 켜 두면 안전합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "구분자로 열 나누기는 어떻게 쓰나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "예를 들어 '서울,강남'이 한 셀에 있을 때 나눌 열과 구분자(,)를 지정하면 두 개의 열로 나뉘어 오른쪽에 새 열이 추가됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "여러 열 합치기는 순서가 어떻게 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "체크한 열을 왼쪽에서 오른쪽 순서대로 합치 문자열 사이에 지정한 문자(기본값 공백)를 넣습니다. 합친 결과는 선택한 열 중 가장 왼쪽 열에 들어가고 나머지 선택 열은 지워집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "개인정보가 들어 있는 표도 안전한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 표는 브라우저 메모리 안에서만 처리되고 서버로 전송되지 않습니다."
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "SheetFeather",
+      "item": "https://doowoki1.github.io/sheet-feather/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "데이터 클리너",
+      "item": "https://doowoki1.github.io/sheet-feather/cleaner.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+<div class="topline"><div class="wrap"><span><b>서버 전송 0% · 엑셀·CSV가 기기 밖으로 나가지 않습니다</b></span><span class="dot opt-hide" aria-hidden="true">·</span><span class="opt-hide">가입 없음 · 무료 · 무제한</span><span class="spacer" aria-hidden="true"></span><a href="https://imgfeather.com/" rel="noopener">ImgFeather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/" rel="noopener">MP3Feather ↗</a><span class="dot opt-hide" aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/" rel="noopener">ClipFeather ↗</a></div></div>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>엑셀·CSV 도구 11종</small></a>
+    <nav class="nav-links" aria-label="도구 메뉴">
+      <div class="nav-dd"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-controls="dd-tools">데이터 도구 <span class="caret" aria-hidden="true">▾</span></button><div class="dd-menu" id="dd-tools" hidden><p class="dd-title">데이터 도구</p><div class="dd-grid"><a href="csv-excel.html"><span class="dd-ico tone-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9.5 4.5v15"/><path d="M12.6 12h6.6M17.4 10.2 19.2 12l-1.8 1.8"/></svg></span><span class="dd-label">CSV ↔ Excel 변환</span></a><a href="to-json-md.html"><span class="dd-ico tone-2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.8 4c-1.7 0-2.6.9-2.6 2.6v2.2c0 1.5-.8 2.5-2.4 3.2 1.6.7 2.4 1.7 2.4 3.2v2.2c0 1.7.9 2.6 2.6 2.6"/><path d="M15.2 4c1.7 0 2.6.9 2.6 2.6v2.2c0 1.5.8 2.5 2.4 3.2-1.6.7-2.4 1.7-2.4 3.2v2.2c0 1.7-.9 2.6-2.6 2.6"/><path d="M10.6 9.6 12 11l1.4-1.4M10.6 14.4 12 13l1.4 1.4"/></svg></span><span class="dd-label">Excel/CSV → JSON · Markdown · HTML · SQL</span></a><a href="encoding-fix.html"><span class="dd-ico tone-3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M9 12.4a3.2 3.2 0 0 1 5.6-.8"/><path d="M14.6 9.4v2.4h-2.4"/><path d="M15 15.6a3.2 3.2 0 0 1-5.6.8"/><path d="M9.4 18.6V16.2h2.4"/></svg></span><span class="dd-label">CSV 인코딩 복구</span></a><a href="merge.html"><span class="dd-ico tone-4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10.5" height="6" rx="1.8"/><rect x="3" y="14.5" width="10.5" height="6" rx="1.8"/><path d="M13.5 6.5h3a2 2 0 0 1 2 2v1.2M13.5 17.5h3a2 2 0 0 0 2-2v-1.2"/><path d="M18.5 9.7v4.6M16.9 12.7l1.6 1.6 1.6-1.6"/></svg></span><span class="dd-label">엑셀·CSV 합치기</span></a><a href="split.html"><span class="dd-ico tone-5" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7.5" height="14" rx="1.8"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.8"/><path d="M12 3v18" stroke-dasharray="2.2 2.2"/><path d="M5.4 12h1.4M17.2 12h1.4"/></svg></span><span class="dd-label">엑셀·CSV 쪼개기</span></a><a href="dedupe.html"><span class="dd-ico tone-6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16l-6 7v5.5l-4 2v-7.5z"/><path d="M8.4 10.2h4"/></svg></span><span class="dd-label">중복 행 제거 · 데이터 정리</span></a><a href="masking.html"><span class="dd-ico tone-7" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.6-6.3 9-6.3S21 12 21 12s-3.6 6.3-9 6.3S3 12 3 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5l15 15"/></svg></span><span class="dd-label">개인정보 일괄 마스킹</span></a><a href="diff.html"><span class="dd-ico tone-8" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="16" rx="1.8"/><rect x="13" y="4" width="7.5" height="16" rx="1.8"/><path d="M5.6 8.5h3.2M5.6 12h2.2M5.6 15.5h2.2M15.2 8.5h3.2M15.2 12h3.2M15.2 15.5h2"/></svg></span><span class="dd-label">두 엑셀·CSV 비교 (Diff)</span></a><a href="editor.html"><span class="dd-ico tone-9" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M9.5 4.5v15"/><path d="m12.6 15.6 1.5-3.6 1.5 3.6M13.1 14.6h2"/><path d="M17.4 11v4.4M17.4 15.4l-1.3-1.3M17.4 15.4l1.3-1.3" transform="translate(0 .2) scale(.93)"/></svg></span><span class="dd-label">온라인 표 뷰어 · 빠른 편집기</span></a><a href="vlookup.html"><span class="dd-ico tone-10" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="8" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="8" height="6.5" rx="1.6"/><path d="M10.5 7.2h3"/><rect x="2.5" y="14" width="19" height="6.5" rx="1.6"/><path d="M6 17.2h12"/></svg></span><span class="dd-label">VLOOKUP · 키 기준 두 파일 병합</span></a><a href="cleaner.html" aria-current="page"><span class="dd-ico tone-11" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h8.5M4.5 12h7M4.5 17.5h5.5"/><path d="m13.8 15.2 2.3 2.3 4.4-5.2"/><path d="M14.5 6.5h5M17.2 4.2l.5 2.3 2.3.5-2.3.5-.5 2.3-.5-2.3-2.3-.5 2.3-.5z"/></svg></span><span class="dd-label">데이터 클리너</span></a></div></div></div>
+      <a class="nav-link" href="./#faq">자주 묻는 질문</a>
+      <a class="nav-link" href="about.html">소개</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="언어"><a class="lang-link is-on" href="cleaner.html" hreflang="ko" lang="ko" aria-current="true"><span class="lg-full">KO</span><span class="lg-short" aria-hidden="true">한</span></a><a class="lang-link" href="en/cleaner.html" hreflang="en" lang="en"><span class="lg-full">EN</span><span class="lg-short" aria-hidden="true">EN</span></a><a class="lang-link" href="ja/cleaner.html" hreflang="ja" lang="ja"><span class="lg-full">日本語</span><span class="lg-short" aria-hidden="true">日</span></a></div>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <div class="page-head">
+    <p class="crumbs"><a href="./">SheetFeather</a> › <span>데이터 클리너</span></p>
+    <h1>데이터 클리너</h1>
+    <p class="lead">지저분한 표를 한 번에 정리합니다. 셀 앞뒤·연속 공백 정리, 빈 행과 빈 열 제거, 영문 대소문자 변환(대문자·소문자·Title Case), 구분자로 열 나누기, 선택한 여러 열 합치기, 수식 주입(=, +, -, @) 방지 중 체크한 항목을 순서대로 적용하고 결과를 XLSX 또는 CSV로 저장합니다. 파일은 서버로 전송되지 않습니다.</p>
+    <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다.</p>
+  </div>
+  <div class="tool-layout">
+    <aside class="side">
+<div class="panel">
+  <h2>정리 옵션</h2>
+  <div class="field"><label class="check"><input type="checkbox" id="use-header" checked><span>첫 줄을 헤더로 유지<small>헤더 줄은 공백 정리만 하고 대소문자 변환·열 나누기·열 합치기에서 제외합니다.</small></span></label></div>
+  <div class="field"><span class="field-label">적용할 정리 (위에서부터 순서대로)</span>
+    <label class="check"><input type="checkbox" id="opt-space" checked><span>① 앞뒤 · 연속 공백 정리<small>스페이스·탭·줄바꿈·NBSP를 정리합니다.</small></span></label>
+    <label class="check"><input type="checkbox" id="opt-empty"><span>② 빈 행 · 빈 열 제거<small>모든 셀이 비어 있는 행과 열을 삭제합니다.</small></span></label>
+  </div>
+  <div class="field"><label class="field-label" for="case-mode">③ 대소문자 변환</label>
+    <select class="select" id="case-mode">
+      <option value="none" selected>변경 안 함</option>
+      <option value="upper">대문자 (UPPER)</option>
+      <option value="lower">소문자 (lower)</option>
+      <option value="title">Title Case</option>
+    </select>
+    <p class="note">영문 데이터 행에만 적용합니다.</p>
+  </div>
+  <div class="field">
+    <label class="check"><input type="checkbox" id="opt-split"><span>④ 구분자로 열 나누기<small>선택한 열을 구분자로 나누어 오른쪽에 새 열을 추가합니다.</small></span></label>
+    <div class="sub-field" id="split-opts" hidden>
+      <label class="field-label" for="split-col">나눌 열</label>
+      <select class="select" id="split-col" disabled></select>
+      <label class="field-label" for="split-delim">구분자</label>
+      <input class="input" id="split-delim" type="text" maxlength="8" value="," placeholder="예: , 또는 -" spellcheck="false" autocomplete="off">
+    </div>
+  </div>
+  <div class="field">
+    <label class="check"><input type="checkbox" id="opt-merge"><span>⑤ 선택한 여러 열 합치기<small>체크한 열을 왼쪽에서 오른쪽 순서로 하나의 열로 합칩니다.</small></span></label>
+    <div class="sub-field" id="merge-opts" hidden>
+      <span class="field-label">합칠 열 (순서대로)</span>
+      <div class="key-cols" id="merge-cols"></div>
+      <label class="field-label" for="merge-sep">합칠 때 사이에 넣을 문자</label>
+      <input class="input" id="merge-sep" type="text" maxlength="16" value=" " placeholder="예: 공백 또는 -" spellcheck="false" autocomplete="off">
+      <p class="note">비워 두면 공백 없이 붙입니다.</p>
+    </div>
+  </div>
+  <div class="field"><label class="check"><input type="checkbox" id="opt-formula"><span>⑥ 수식 주입 방지 (' 이스케이프)<small>=, +, -, @로 시작하는 셀 앞에 '를 붙여 Excel에서 수식으로 실행되지 않게 합니다.</small></span></label></div>
+  <div class="field"><label class="field-label" for="out-format">저장 형식</label>
+    <select class="select" id="out-format"><option value="xlsx" selected>Excel (.xlsx)</option><option value="csv">CSV (UTF-8 BOM)</option></select>
+  </div>
+  <div class="field"><label class="check"><input type="checkbox" id="csv-safe"><span>CSV 저장 시 수식 주입 방지<small>=, +, -, @로 시작하는 셀 앞에 '를 붙여 Excel에서 수식으로 실행되지 않게 합니다.</small></span></label></div>
+  <div class="field"><button class="btn btn-primary btn-block" id="run-btn" type="button" disabled>정리하고 저장</button></div>
+  <p class="note format-note" id="format-note">체크한 항목을 위에서부터 순서대로 적용합니다.</p>
+</div>
+    </aside>
+    <section class="stack">
+<div class="panel" id="drop-panel">
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="정리할 CSV·Excel 파일을 끌어다 놓으세요">
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+    <strong>정리할 CSV·Excel 파일을 끌어다 놓으세요</strong>
+    <span class="hint">CSV · TSV · TXT · XLSX · XLS · ODS — 아래에 표를 직접 붙여넣어도 됩니다</span>
+    <span class="drop-pill" aria-hidden="true">파일 선택</span>
+    <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 이 기기 안에서만 처리됩니다</span>
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="파일 선택 — 정리할 CSV·Excel 파일을 끌어다 놓으세요">
+  </div>
+</div>
+<div class="panel paste-panel" id="paste-panel">
+  <label class="field-label" for="paste-area">표 붙여넣기 (Excel · Google Sheets · CSV)</label>
+  <textarea class="textarea" id="paste-area" rows="4" spellcheck="false" placeholder="여기에 표를 붙여넣으세요 (Ctrl+V). 엑셀·구글시트에서 복사한 표를 그대로 붙여넣어도 됩니다."></textarea>
+  <div class="btn-row paste-actions">
+    <button class="btn btn-primary btn-sm" id="paste-load" type="button">표 불러오기</button>
+    <button class="btn btn-ghost btn-sm" id="sample-btn" type="button">샘플 데이터 불러오기</button>
+  </div>
+  <p class="note">붙여넣은 뒤 "표 불러오기"를 누르거나, 페이지 어디에서든 Ctrl+V를 눌러도 바로 열립니다.</p>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<section class="panel" id="editor-panel" hidden>
+  <div class="editor-head"><div class="file-row"><span class="file-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span><div class="file-meta"><div class="file-name" id="file-name">-</div><div class="file-sub" id="file-meta">-</div></div></div><span class="editor-meta" id="editor-meta">-</span></div>
+  <div class="field" id="sheet-field" hidden><label class="field-label" for="sheet-select">시트 선택</label><select class="select" id="sheet-select"><option>파일을 먼저 올려 주세요</option></select></div>
+  <dl class="info-grid" id="info-grid"></dl>
+  <div class="grid-scroll" id="preview" role="region" aria-label="데이터 미리보기" tabindex="0"></div>
+      <p class="grid-cap" id="preview-cap"></p>
+</section>
+<section class="panel" id="result-panel" hidden>
+  <h2>결과</h2>
+  <div class="file-row">
+    <div class="file-meta"><div class="file-name" id="result-name">-</div><div class="file-sub" id="result-sub">-</div></div>
+    <button class="btn btn-ghost btn-sm" id="result-dl" type="button">다시 다운로드</button>
+  </div>
+  <div class="result-stats" id="result-stats"></div>
+  <div class="stat-cards" id="result-cards"></div>
+  <h3>정리 결과 미리보기</h3>
+  <div class="grid-scroll" id="result-preview" role="region" aria-label="정리 결과 미리보기" tabindex="0"></div>
+  <p class="grid-cap" id="result-cap"></p>
+  <p class="note" id="result-note"></p>
+</section>
+    </section>
+  </div>
+<section class="section steps">
+<h2>사용법</h2>
+<ol><li>CSV·Excel 파일을 올리거나 표를 붙여넣으세요(Ctrl+V). 샘플 데이터 버튼으로 지저분한 표를 바로 불러와 볼 수도 있습니다.</li><li>왼쪽에서 정리할 항목을 체크하세요. 공백 정리, 빈 행·빈 열 제거, 대소문자 변환, 구분자로 열 나누기, 여러 열 합치기, 수식 주입 방지를 위에서부터 순서대로 적용합니다.</li><li>미리보기와 요약으로 정리 결과를 확인한 뒤 XLSX 또는 CSV로 저장하세요.</li></ol>
+</section>
+<section class="section">
+<h2>자주 묻는 질문 — 데이터 클리너</h2>
+<div class="faq">
+<details open><summary>어떤 순서로 정리가 적용되나요?</summary><p>① 공백 정리 → ② 빈 행·빈 열 제거 → ③ 대소문자 변환 → ④ 열 나누기 → ⑤ 열 합치기 → ⑥ 수식 주입 방지 순서로 체크한 항목만 적용합니다.</p></details>
+<details><summary>첫 줄(헤더)도 바뀌나요?</summary><p>&#x27;첫 줄을 헤더로 유지&#x27;를 켜면 헤더 줄은 공백 정리만 하고, 대소문자 변환·열 나누기·열 합치기에서 제외합니다.</p></details>
+<details><summary>수식 주입 방지는 무엇인가요?</summary><p>=, +, -, @로 시작하는 셀이 Excel에서 수식으로 실행되지 않도록 앞에 작은따옴표(&#x27;)를 붙입니다. CSV를 다른 사람에게 보내기 전에 켜 두면 안전합니다.</p></details>
+<details><summary>구분자로 열 나누기는 어떻게 쓰나요?</summary><p>예를 들어 &#x27;서울,강남&#x27;이 한 셀에 있을 때 나눌 열과 구분자(,)를 지정하면 두 개의 열로 나뉘어 오른쪽에 새 열이 추가됩니다.</p></details>
+<details><summary>여러 열 합치기는 순서가 어떻게 되나요?</summary><p>체크한 열을 왼쪽에서 오른쪽 순서대로 합치 문자열 사이에 지정한 문자(기본값 공백)를 넣습니다. 합친 결과는 선택한 열 중 가장 왼쪽 열에 들어가고 나머지 선택 열은 지워집니다.</p></details>
+<details><summary>개인정보가 들어 있는 표도 안전한가요?</summary><p>네. 표는 브라우저 메모리 안에서만 처리되고 서버로 전송되지 않습니다.</p></details>
+</div>
+</section>
+<section class="home-sec">
+    <div class="sec-head"><h2>함께 쓰면 좋은 도구</h2></div>
+    <div class="combo-grid"><a class="combo-card" href="dedupe.html"><strong>중복 행 제거 · 데이터 정리</strong><span>중복 행 제거(특정 컬럼 기준 가능) + 빈 행·빈 열·앞뒤 공백 일괄 정리 · 붙여넣기 지원</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="editor.html"><strong>온라인 표 뷰어 · 빠른 편집기</strong><span>표를 붙여넣거나 올려 셀 편집·컬럼 정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제·행 추가/삭제·실행 취소 → XLSX/CSV 저장</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="csv-excel.html"><strong>CSV ↔ Excel 변환</strong><span>CSV를 Excel(XLSX)로, Excel 시트를 CSV로 — 구분자·인코딩·시트 선택 · 붙여넣기 지원</span><span class="combo-go">도구 열기 →</span></a></div>
+  </section>
+<section class="sister" aria-label="자매 사이트">
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 33종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 33종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 14종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 14종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 12종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 12종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
+</section>
+</main>
+<footer class="site-footer">
+ <div class="wrap foot-inner">
+  <div class="foot-top">
+   <div class="foot-brand"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.4 2.9c-3.7-.45-6.4 1.05-7.6 3.5-.8 1.8.1 3.8 1.9 4.4 1.9.6 3.9-.45 4.8-2.3.8-1.75.85-3.75.6-5.6z"/><path d="M15.2 6.2 4.7 16.6"/><path d="M4.7 16.6 4.1 19l2.4-.5"/><g fill="#ffd08a" stroke="none"><rect x="11.6" y="13.4" width="11" height="8.8" rx="2"/></g><path d="M14.3 16.2h5.6M14.3 18.5h5.6M17.1 16.2v4.6" stroke="#06261a" stroke-width="1.15" fill="none"/></svg></span>SheetFeather <small>엑셀·CSV 도구 11종</small></a><p>브라우저에서만 실행되는 무료 엑셀·CSV 데이터 도구 11종. 가입도 워터마크도 서버 업로드도 없습니다.</p></div>
+   <div class="foot-cols"><div><p class="foot-title">데이터 도구</p><nav class="foot-links" aria-label="데이터 도구"><a href="csv-excel.html">CSV ↔ Excel 변환</a><a href="to-json-md.html">Excel/CSV → JSON · Markdown · HTML · SQL</a><a href="encoding-fix.html">CSV 인코딩 복구</a><a href="merge.html">엑셀·CSV 합치기</a><a href="split.html">엑셀·CSV 쪼개기</a><a href="dedupe.html">중복 행 제거 · 데이터 정리</a><a href="masking.html">개인정보 일괄 마스킹</a><a href="diff.html">두 엑셀·CSV 비교 (Diff)</a><a href="editor.html">온라인 표 뷰어 · 빠른 편집기</a><a href="vlookup.html">VLOOKUP · 키 기준 두 파일 병합</a><a href="cleaner.html">데이터 클리너</a></nav></div><div><p class="foot-title">정책</p><nav class="foot-links" aria-label="정책">
+<a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a></nav></div></div>
+  </div>
+  <nav class="foot-links foot-legal" aria-label="자매 사이트"><a href="https://imgfeather.com/" rel="noopener">ImgFeather (imgfeather.com) ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/audio-feather/" rel="noopener">MP3Feather ↗</a><span aria-hidden="true">·</span><a href="https://doowoki1.github.io/clip-feather/" rel="noopener">ClipFeather ↗</a></nav>
+  <nav class="foot-links foot-lang" aria-label="언어"><a href="cleaner.html" hreflang="ko" lang="ko" aria-current="true">한국어</a><span aria-hidden="true">·</span><a href="en/cleaner.html" hreflang="en" lang="en">English</a><span aria-hidden="true">·</span><a href="ja/cleaner.html" hreflang="ja" lang="ja">日本語</a></nav>
+  <p class="foot-copy">© 2026 SheetFeather · 모든 처리는 브라우저에서 실행됩니다.</p>
+ </div>
+</footer>
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="assets/vendor/papaparse.min.js"></script>
+<script src="assets/vendor/fflate.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/cleaner.js"></script>
+</body>
+</html>

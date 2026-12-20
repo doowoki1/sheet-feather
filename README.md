@@ -1,15 +1,15 @@
-# SheetFeather — 엑셀 · CSV · 데이터 로컬 도구 9종 (한국어 · English · 日本語)
+# SheetFeather — 엑셀 · CSV · 데이터 로컬 도구 11종 (한국어 · English · 日本語)
 
 **100% 브라우저 처리 · 서버 전송 0% · 로그인 없음 · 무료 무제한**
 
-CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진 한글 인코딩 복구, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 두 파일 비교, 온라인 표 뷰어·빠른 편집기까지 —
+CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진 한글 인코딩 복구, VLOOKUP 키 병합, 데이터 클리너, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 두 파일 비교, 온라인 표 뷰어·빠른 편집기까지 —
 파일이 기기 밖으로 나가지 않는 정적 웹앱(HTML + CSS + Vanilla JS)입니다.
 
-## 도구 9종 (한국어 / English / 日本語)
+## 도구 11종 (한국어 / English / 日本語)
 
 | 도구 | 파일 | 설명 |
 | --- | --- | --- |
-| CSV ↔ Excel 변환 | `csv-excel.html` | CSV ↔ XLSX 상호 변환 (구분자·인코딩·시트 선택, 붙여넣기·샘플) |
+| CSV ↔ Excel 변환 | `csv-excel.html` | CSV ↔ XLSX 상호 변환 (구분자·인코딩·시트 선택, XLS·ODS 입력, 앞자리 0·긴 숫자 보호, 붙여넣기·샘플) |
 | Excel/CSV → JSON · Markdown · HTML · SQL | `to-json-md.html` | JSON·JSON Lines·Markdown·HTML Table·SQL INSERT (붙여넣기·샘플) |
 | CSV 인코딩 복구 | `encoding-fix.html` | UTF-8 / UTF-8 BOM / EUC-KR / Shift-JIS / UTF-16 자동 감지·변환 |
 | 엑셀·CSV 합치기 | `merge.html` | 아래로 이어붙이기(헤더 기준 정렬) / 시트별로 묶기 |
@@ -17,32 +17,34 @@ CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진
 | 중복 행 제거 · 정리 | `dedupe.html` | 중복 제거(전체 열·특정 열), 빈 행·빈 열·공백 정리 (붙여넣기·샘플) |
 | 개인정보 일괄 마스킹 | `masking.html` | 이름·전화·이메일·주민/사업자/계좌/카드번호 자동 감지, 열 전체 가림 (붙여넣기·샘플) |
 | 두 엑셀·CSV 비교 | `diff.html` | 추가·삭제·수정 행 하이라이트 + 차이점 보고서(XLSX) |
-| 온라인 표 뷰어 · 빠른 편집기 | `editor.html` | 붙여넣기·업로드, 셀 편집·정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제 → XLSX/CSV |
+| 온라인 표 뷰어 · 빠른 편집기 | `editor.html` | 붙여넣기·업로드, 셀 편집·정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제·열 숨기기 → XLSX/CSV, 전체 시트 함께 저장 |
+| VLOOKUP · 키 기준 두 파일 병합 | `vlookup.html` | 기준 표 A의 키로 참조 표 B를 찾아 열을 붙이기 (Left/Inner Join, 매칭·미매칭 요약, 붙여넣기·샘플) |
+| 데이터 클리너 | `cleaner.html` | 공백 정리, 빈 행·열 제거, 대소문자 변환, 열 나누기·합치기, 수식 주입 방지 (붙여넣기·샘플) |
 
-- **한국어**: `/` (루트) — 9종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`, `404.html`
-- **English**: `/en/` — 9종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
-- **日本語**: `/ja/` — 9종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
+- **한국어**: `/` (루트) — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`, `404.html`
+- **English**: `/en/` — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
+- **日本語**: `/ja/` — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
 - 모든 도구 화면의 정적 라벨은 빌드 시 언어별 HTML로 생성하고, 동적 메시지는 `assets/i18n.js`의 `ko/en/ja` 사전을 `common.js`의 `SF.t(key, vars)`로 참조합니다.
 
 ## 폴더 구조
 
 ```
 .
-├── index.html, <tool>.html        # 한국어 페이지 (9종 도구 + about/privacy/terms)
-├── en/, ja/                       # 영문·일문 페이지 (9종 도구 + 랜딩·정책)
+├── index.html, <tool>.html        # 한국어 페이지 (11종 도구 + about/privacy/terms)
+├── en/, ja/                       # 영문·일문 페이지 (11종 도구 + 랜딩·정책)
 ├── assets/
 │   ├── style.css                  # 공통 스타일 (Feather 패밀리 룩, 그린+앰버)
 │   ├── i18n.js                    # ko/en/ja UI·샘플 데이터 사전 (build.py가 생성)
 │   ├── common.js                  # 공용 유틸 (인코딩 감지·CSV·XLSX·ZIP·표 렌더링·i18n)
-│   ├── <tool>.js                  # 도구별 로직 9개
+│   ├── <tool>.js                  # 도구별 로직 11개
 │   ├── og.png, ...                # OG 이미지
 │   └── vendor/                    # 오프라인 번들 (외부 CDN 없음)
 │       ├── xlsx.full.min.js       # SheetJS CE 0.20.3 (Apache-2.0)
 │       ├── papaparse.min.js       # PapaParse 5.5.3 (MIT)
 │       └── fflate.min.js          # fflate (MIT)
-├── favicon.svg, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png
+├── favicon.ico, favicon.svg, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png
 ├── manifest.webmanifest
-├── robots.txt, sitemap.xml        # 9종 도구 + 정적 페이지 × ko/en/ja, hreflang 포함
+├── robots.txt, sitemap.xml        # 11종 도구 + 정적 페이지 × ko/en/ja, hreflang 포함
 ├── .nojekyll
 └── 404.html
 ```

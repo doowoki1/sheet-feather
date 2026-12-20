@@ -88,7 +88,26 @@
       }
       return { cells: cells, raw: raw, orig: orig, dirty: dirty };
     });
-    return { rows: out, colCount: width, sortCol: -1, sortDir: 0, edited: 0, checked: {}, sheetName: sheetName || '' };
+    return { rows: out, colCount: width, sortCol: -1, sortDir: 0, edited: 0, checked: {}, hidden: {}, sheetName: sheetName || '' };
+  }
+
+  /* 숨김 열을 제외한 실제 열 번호 목록 */
+  function visibleCols(d) {
+    var out = [];
+    for (var c = 0; c < d.colCount; c++) if (!d.hidden[c]) out.push(c);
+    return out;
+  }
+
+  function hiddenCount(d) {
+    var n = 0;
+    for (var c = 0; c < d.colCount; c++) if (d.hidden[c]) n++;
+    return n;
+  }
+
+  function updateColumnButtons() {
+    var sb = $('show-cols-btn');
+    if (!sb) return;
+    sb.disabled = !(state.sheets.length && doc() && hiddenCount(doc()) > 0);
   }
 
   function emptyRow(width) {
@@ -105,7 +124,7 @@
         return { cells: r.cells.slice(), raw: r.raw.slice(), orig: r.orig.slice(), dirty: r.dirty.slice() };
       }),
       colCount: d.colCount, sortCol: d.sortCol, sortDir: d.sortDir, edited: d.edited,
-      checked: cloneChecked(d.checked), page: state.page
+      checked: cloneChecked(d.checked), hidden: cloneChecked(d.hidden), page: state.page
     };
   }
 
@@ -136,7 +155,7 @@
         return { cells: r.cells.slice(), raw: r.raw.slice(), orig: r.orig.slice(), dirty: r.dirty.slice() };
       }),
       colCount: snap.colCount, sortCol: snap.sortCol, sortDir: snap.sortDir, edited: snap.edited,
-      checked: cloneChecked(snap.checked), sheetName: S.name
+      checked: cloneChecked(snap.checked), hidden: cloneChecked(snap.hidden || {}), sheetName: S.name
     };
     state.page = snap.page || 0;
     render();
@@ -228,7 +247,7 @@
     activateSheet(0, true);
     $('editor-panel').hidden = false;
     $('result-panel').hidden = true;
-    ['save-xlsx', 'save-csv', 'reset-btn'].forEach(function (id) { if ($(id)) $(id).disabled = false; });
+    ['save-xlsx', 'save-all-xlsx', 'save-csv', 'reset-btn'].forEach(function (id) { if ($(id)) $(id).disabled = false; });
     $('file-name').textContent = state.name;
     $('editor-meta').textContent = state.kind === 'csv' ? 'CSV' : 'XLSX';
   }
@@ -348,7 +367,9 @@
     rnh.className = 'rn';
     rnh.textContent = '#';
     htr.appendChild(rnh);
-    for (var c = 0; c < d.colCount; c++) {
+    var vis = visibleCols(d);
+    for (var vc = 0; vc < vis.length; vc++) {
+      var c = vis[vc];
       var th = document.createElement('th');
       th.setAttribute('data-c', String(c));
       var cls = '';
@@ -423,7 +444,8 @@
       rn.className = 'rn';
       rn.textContent = String(vi + 1);
       tr.appendChild(rn);
-      for (var j = 0; j < d.colCount; j++) {
+      for (var vj = 0; vj < vis.length; vj++) {
+        var j = vis[vj];
         var td = document.createElement('td');
         var val = row.cells[j] == null ? '' : String(row.cells[j]);
         td.className = 'ed-cell' + (row.dirty[j] ? ' ed-dirty' : '');
@@ -484,6 +506,7 @@
 
     updateInfo();
     updateHistoryButtons();
+    updateColumnButtons();
   }
 
   function updateInfo() {
@@ -494,11 +517,14 @@
       [t('ed.infoSheet'), cur().name],
       [t('ed.statsRows'), SF.fmtNum(total)],
       [t('ed.statsCols'), SF.fmtNum(d.colCount)],
+      [t('ed.statsHidden'), SF.fmtNum(hiddenCount(d))],
       [t('ed.statsShown'), SF.fmtNum(state.view.length)],
       [t('ed.statsEdited'), SF.fmtNum(d.edited)]
     ]);
     var fm = $('file-meta');
     if (fm) fm.textContent = t('ed.fileMeta', { kind: state.kind === 'csv' ? 'CSV' : 'Excel (XLSX)', rows: SF.fmtNum(d.rows.length), cols: SF.fmtNum(d.colCount) });
+    var hn = $('hidden-info');
+    if (hn) hn.textContent = hiddenCount(d) ? t('ed.hiddenInfo', { n: SF.fmtNum(hiddenCount(d)) }) : '';
   }
 
   function onCellFocus(e) {
@@ -550,6 +576,7 @@
     var td = e.currentTarget;
     var r = Number(td.getAttribute('data-r'));
     var c = Number(td.getAttribute('data-c'));
+    var visKeys = visibleCols(doc());
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       var pos = state.view.indexOf(r);
@@ -561,10 +588,12 @@
       e.preventDefault();
       var p = state.view.indexOf(r);
       var step = e.shiftKey ? -1 : 1;
-      var col = c + step;
-      if (col >= doc().colCount) { col = 0; p += 1; }
-      else if (col < 0) { col = doc().colCount - 1; p -= 1; }
-      if (p >= 0 && p < state.view.length) focusViewPos(p, col);
+      var at = visKeys.indexOf(c);
+      if (at < 0) at = 0;
+      var next = at + step;
+      if (next >= visKeys.length) { next = 0; p += 1; }
+      else if (next < 0) { next = visKeys.length - 1; p -= 1; }
+      if (p >= 0 && p < state.view.length) focusViewPos(p, visKeys[next]);
     } else if (e.key === 'Escape') {
       td.blur();
     }
@@ -591,8 +620,10 @@
     var d = doc();
     var snap = snapshot();
     var count = 0;
+    var vis = visibleCols(d);
     d.rows.forEach(function (row) {
-      for (var c = 0; c < d.colCount; c++) {
+      for (var vi = 0; vi < vis.length; vi++) {
+        var c = vis[vi];
         var v = row.cells[c] == null ? '' : String(row.cells[c]);
         var matches = v.match(re);
         if (matches && matches.length) {
@@ -614,11 +645,13 @@
   function transpose() {
     var d = doc();
     var base = d.rows;
-    var cols = d.colCount;
+    var vis = visibleCols(d);
+    var cols = vis.length;
     var n = base.length;
     pushHistory();
     var out = [];
-    for (var c = 0; c < cols; c++) {
+    for (var vi = 0; vi < vis.length; vi++) {
+      var c = vis[vi];
       var cells = [], raw = [], orig = [], dirty = [];
       for (var r = 0; r < n; r++) {
         cells.push(base[r].cells[c]);
@@ -631,6 +664,7 @@
     d.rows = out;
     d.colCount = n;
     d.checked = {};
+    d.hidden = {};
     d.sortCol = -1; d.sortDir = 0;
     state.page = 0;
     render();
@@ -652,6 +686,14 @@
       }
       row.cells = cells; row.raw = raw; row.orig = orig; row.dirty = dirty;
     });
+    var newHidden = {};
+    var ni = 0;
+    for (var oc = 0; oc < d.colCount; oc++) {
+      if (drop[oc]) continue;
+      if (d.hidden[oc]) newHidden[ni] = true;
+      ni++;
+    }
+    d.hidden = newHidden;
     var e = 0;
     d.rows.forEach(function (row) { row.dirty.forEach(function (x) { if (x) e++; }); });
     d.edited = e;
@@ -661,6 +703,27 @@
     state.page = 0;
     render();
     SF.setStatus(t('ed.colsDeleted', { n: list.length }), 'ok');
+  }
+
+  function hideColumns(list) {
+    var d = doc();
+    if (!list || !list.length) { SF.setStatus(t('ed.noHideSel'), 'error'); return; }
+    if (visibleCols(d).length - list.length < 1) { SF.setStatus(t('ed.cantHideAll'), 'error'); return; }
+    pushHistory();
+    list.forEach(function (c) { d.hidden[c] = true; });
+    d.checked = {};
+    if (d.hidden[d.sortCol]) { d.sortCol = -1; d.sortDir = 0; }
+    render();
+    SF.setStatus(t('ed.colsHidden', { n: SF.fmtNum(list.length) }), 'ok');
+  }
+
+  function showAllColumns() {
+    var d = doc();
+    if (!hiddenCount(d)) return;
+    pushHistory();
+    d.hidden = {};
+    render();
+    SF.setStatus(t('ed.colsShown'), 'ok');
   }
 
   function addRow() {
@@ -686,17 +749,40 @@
   }
 
   /* ── 저장 ───────────────────────────────────────────── */
-  function currentDisplayAoa() {
-    ordered();
-    return state.ordered.map(function (row) { return row.cells.slice(); });
+  /* 시트 하나의 표시 순서 행 목록(헤더·정렬 반영, 숨김 열은 제외) */
+  function sortedRowsForDoc(S) {
+    var d = S.doc;
+    var rows = d.rows;
+    if (!rows.length) return [];
+    var head = state.useHeader ? rows.slice(0, 1) : [];
+    var data = rows.slice(state.useHeader ? 1 : 0);
+    if (d.sortDir !== 0 && d.sortCol >= 0) {
+      var dir = d.sortDir, col = d.sortCol;
+      data = data.map(function (row, idx) { return { row: row, idx: idx }; });
+      data.sort(function (x, y) {
+        var r = cmpValues(x.row.cells[col], y.row.cells[col]);
+        return r !== 0 ? r * dir : x.idx - y.idx;
+      });
+      data = data.map(function (o) { return o.row; });
+    }
+    return head.concat(data);
   }
 
-  function currentTypedAoa() {
-    ordered();
-    return state.ordered.map(function (row) {
-      return row.cells.map(function (txt, c) {
+  function displayAoaForDoc(S) {
+    var d = S.doc;
+    var vis = visibleCols(d);
+    return sortedRowsForDoc(S).map(function (row) {
+      return vis.map(function (c) { return row.cells[c] == null ? '' : row.cells[c]; });
+    });
+  }
+
+  function typedAoaForDoc(S) {
+    var d = S.doc;
+    var vis = visibleCols(d);
+    return sortedRowsForDoc(S).map(function (row) {
+      return vis.map(function (c) {
         if (!row.dirty[c] && c < row.raw.length) return row.raw[c];
-        return coerceEdited(c < row.raw.length ? row.raw[c] : '', txt);
+        return coerceEdited(c < row.raw.length ? row.raw[c] : '', row.cells[c]);
       });
     });
   }
@@ -705,22 +791,26 @@
     var d = doc();
     if (!d.rows.length) { SF.setStatus(t('ed.noData'), 'error'); return; }
     try {
-      var displayAoa = currentDisplayAoa();
+      var displayAoa = displayAoaForDoc(cur());
       var base = SF.sanitizeFileName(SF.baseName(state.name), 'table');
       var rows = displayAoa.length, cols = SF.aoaWidth(displayAoa);
       var label = fmt === 'xlsx' ? 'XLSX' : 'CSV';
       var bytes, outName, mime, sub;
+      var hn = hiddenCount(d);
+      var noteExtra = hn ? t('ed.hiddenExcluded', { n: SF.fmtNum(hn) }) : '';
       if (fmt === 'xlsx') {
-        var typed = currentTypedAoa();
-        bytes = SF.xlsxBytes([{ name: cur().name, aoa: typed }], { cellDates: true });
+        var typed = typedAoaForDoc(cur());
+        bytes = SF.xlsxBytes([{ name: cur().name, aoa: typed }], { cellDates: true, protect: true });
         outName = base + '_edited.xlsx';
         mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
         sub = t('ed.saveXlsxSub', { rows: SF.fmtNum(rows), cols: SF.fmtNum(cols), size: SF.fmtBytes(bytes.length) });
       } else {
-        bytes = SF.csvBytes(displayAoa, { delimiter: ',', bom: true });
+        var safe = $('csv-safe') && $('csv-safe').checked;
+        bytes = SF.csvBytes(displayAoa, { delimiter: ',', bom: true, safeFormula: safe });
         outName = base + '_edited.csv';
         mime = 'text/csv';
         sub = t('ed.saveCsvSub', { rows: SF.fmtNum(rows), cols: SF.fmtNum(cols), size: SF.fmtBytes(bytes.length) });
+        if (safe && SF.countFormulaRisky(displayAoa)) noteExtra += ' · ' + t('c.csvSafeOn', { n: SF.fmtNum(SF.countFormulaRisky(displayAoa)) });
       }
       SF.setResult({
         bytes: bytes, name: outName, mime: mime, sub: sub,
@@ -729,10 +819,46 @@
           [t('ed.statsCols'), SF.fmtNum(cols)],
           [t('ed.statsEdited'), SF.fmtNum(d.edited)]
         ],
-        note: t('ed.editedNote', { n: SF.fmtNum(d.edited) }) + ' · ' + t('ed.saveWarnNote')
+        note: t('ed.editedNote', { n: SF.fmtNum(d.edited) }) + ' · ' + t('ed.saveWarnNote') + noteExtra
       });
       SF.download(bytes, outName, mime);
       SF.setStatus(t('ed.saveDone', { fmt: label }), 'ok');
+    } catch (err) {
+      SF.setStatus(String(err.message || err), 'error');
+    }
+  }
+
+  /* 전체 시트를 원본 시트 이름 그대로 한 XLSX로 저장 (편집·정렬·숨김 반영) */
+  function saveAll() {
+    if (!state.sheets.length) { SF.setStatus(t('ed.noSheets'), 'error'); return; }
+    try {
+      var wbSheets = [];
+      var editedTotal = 0, hiddenTotal = 0;
+      state.sheets.forEach(function (S) {
+        if (!S.doc) {
+          wbSheets.push({ name: S.name, aoa: S.rawAoa });
+        } else {
+          wbSheets.push({ name: S.name, aoa: typedAoaForDoc(S) });
+          editedTotal += S.doc.edited;
+          hiddenTotal += hiddenCount(S.doc);
+        }
+      });
+      var bytes = SF.sheetsToXLSX(wbSheets, { cellDates: true, protect: true });
+      var base = SF.sanitizeFileName(SF.baseName(state.name), 'table');
+      var outName = base + '_edited_all.xlsx';
+      var mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      SF.setResult({
+        bytes: bytes, name: outName, mime: mime,
+        sub: t('ed.saveAllSub', { n: SF.fmtNum(wbSheets.length), size: SF.fmtBytes(bytes.length) }),
+        stats: [
+          [t('ed.infoSheet'), SF.fmtNum(wbSheets.length)],
+          [t('ed.statsEdited'), SF.fmtNum(editedTotal)],
+          [t('ed.statsHidden'), SF.fmtNum(hiddenTotal)]
+        ],
+        note: t('ed.saveAllNote')
+      });
+      SF.download(bytes, outName, mime);
+      SF.setStatus(t('ed.savedAll', { n: SF.fmtNum(wbSheets.length) }), 'ok');
     } catch (err) {
       SF.setStatus(String(err.message || err), 'error');
     }
@@ -783,8 +909,19 @@
     var list = Object.keys(ch).filter(function (k) { return ch[k]; }).map(Number).sort(function (a, b) { return a - b; });
     deleteColumns(list);
   });
+  SF.on('hide-cols-btn', 'click', function () {
+    if ($('editor-panel').hidden) return;
+    var ch = doc().checked;
+    var list = Object.keys(ch).filter(function (k) { return ch[k]; }).map(Number).sort(function (a, b) { return a - b; });
+    hideColumns(list);
+  });
+  SF.on('show-cols-btn', 'click', function () {
+    if ($('editor-panel').hidden) return;
+    showAllColumns();
+  });
   SF.on('save-xlsx', 'click', function () { save('xlsx'); });
   SF.on('save-csv', 'click', function () { save('csv'); });
+  SF.on('save-all-xlsx', 'click', function () { saveAll(); });
   SF.on('reset-btn', 'click', function () {
     if (!state.sheets.length) return;
     var S = cur();
