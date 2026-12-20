@@ -1,0 +1,8 @@
+이름 ,이메일 ,도시 ,태그 ,금액 ,
+ 홍길동 ,Hong@Example.com,  서울   강남 ,vip,  1000 ,
+김철수,Kim@Example.com,부산,신규,, 
+, , , , , 
+ 이영희 ,Lee@Example.com, 대구 ,"신규, VIP", 2000 ,
+박지민,Park@Example.com,인천,재구매,=SUM(A1:A4), 
+최유리,Choi@Example.com,광주,+82,3000, 
+@handle,,대전,-500,2500, 

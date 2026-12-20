@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node (obfuscation tooling)
+node_modules/
+
+# Test / build artifacts
+shots/
+downloads/
+e2e_report.json
+e2e_run.log
+scripts/.obf/
+guard_test_results.json
+
+# OS / editor
+.DS_Store
+Thumbs.db

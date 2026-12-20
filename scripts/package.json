@@ -1,0 +1,10 @@
+{
+  "name": "sheet-feather-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SheetFeather build/obfuscation tooling (CSP-safe javascript-obfuscator)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "javascript-obfuscator": "^4.2.2"
+  }
+}
