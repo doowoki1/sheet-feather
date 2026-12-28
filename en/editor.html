@@ -189,8 +189,8 @@
     <p class="note">Hides the checked columns. Hidden columns are only hidden on screen and are left out when you save.</p>
   </div>
   <div class="field"><span class="field-label">Save</span>
-    <button class="btn btn-primary btn-block" id="save-xlsx" type="button" disabled>Save as XLSX</button>
-    <button class="btn btn-ghost btn-block" id="save-all-xlsx" type="button" disabled>Save all sheets as XLSX (with edits)</button>
+    <button class="btn btn-ghost btn-block" id="save-xlsx" type="button" disabled>Save as XLSX</button>
+    <button class="btn btn-primary btn-block" id="save-all-xlsx" type="button" disabled>Save all sheets as XLSX (with edits)</button>
     <p class="note">Edited sheets are saved with their changes and sheets you did not open are saved as they are, all under their original sheet names. Hidden columns are left out.</p>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>Save as CSV</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="csv-safe"><span>Prevent formula injection when saving CSV<small>Adds a leading apostrophe (') to cells that start with =, +, - or @ so Excel does not run them as formulas.</small></span></label>
@@ -205,10 +205,10 @@
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="Drop a CSV or Excel file to edit">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <strong>Drop a CSV or Excel file to edit</strong>
-    <span class="hint">CSV · TSV · TXT · XLSX · XLS · ODS — or paste a table below</span>
+    <span class="hint">CSV · TSV · TXT · XLSX · XLS — or paste a table below</span>
     <span class="drop-pill" aria-hidden="true">Choose file</span>
     <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Files are processed on this device only</span>
-    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="Choose a file — Drop a CSV or Excel file to edit">
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" aria-label="Choose a file — Drop a CSV or Excel file to edit">
   </div>
 </div>
 <div class="panel paste-panel" id="paste-panel">
@@ -275,9 +275,9 @@
     <div class="combo-grid"><a class="combo-card" href="csv-excel.html"><strong>CSV ↔ Excel Converter</strong><span>Convert CSV to Excel (XLSX) and Excel sheets to CSV — delimiter, encoding, sheet picker · paste supported</span><span class="combo-go">Open tool →</span></a><a class="combo-card" href="to-json-md.html"><strong>Excel/CSV → JSON · Markdown · HTML · SQL</strong><span>Turn Excel or CSV tables into JSON, JSON Lines, Markdown, HTML Table or SQL INSERT — preview, copy, save</span><span class="combo-go">Open tool →</span></a><a class="combo-card" href="dedupe.html"><strong>Remove Duplicates &amp; Clean</strong><span>Remove duplicate rows (by any column) and clean blank rows, blank columns and extra spaces · paste supported</span><span class="combo-go">Open tool →</span></a></div>
   </section>
 <section class="sister" aria-label="Sister sites">
-<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>ImgFeather — 33 free image & PDF tools</h2><p>33 tools from image compression, conversion, ID photos, blur and photo organizing to PDF merge, signing and OCR. Runs entirely in your browser, just like SheetFeather.</p></div><a class="btn" href="https://imgfeather.com/en/" target="_blank" rel="noopener noreferrer">Visit imgfeather.com ↗</a></div>
-<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>MP3Feather — 14 free audio tools</h2><p>14 tools for cutting, converting, joining, compressing audio, removing silence, effects, tag editing and a 10-band EQ — all inside your browser.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/en/" target="_blank" rel="noopener noreferrer">Open MP3Feather ↗</a></div>
-<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>ClipFeather — 12 free video & shorts tools</h2><p>12 tools: shorts studio, trimming, 9:16 resize, silence removal, compression, GIF, subtitles, merging, music and more — no upload, all in the browser.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/en/" target="_blank" rel="noopener noreferrer">Open ClipFeather ↗</a></div>
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>ImgFeather — 34 free image & PDF tools</h2><p>34 tools from image compression, conversion, ID photos, blur and photo organizing to PDF merge, signing and OCR. Runs entirely in your browser, just like SheetFeather.</p></div><a class="btn" href="https://imgfeather.com/en/" target="_blank" rel="noopener noreferrer">Visit imgfeather.com ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>MP3Feather — 18 free audio tools</h2><p>18 tools for cutting, converting, joining, compressing audio, removing silence, effects, tag editing and a 10-band EQ — all inside your browser.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/en/" target="_blank" rel="noopener noreferrer">Open MP3Feather ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">Sister sites</span><h2>ClipFeather — 14 free video & shorts tools</h2><p>14 tools: shorts studio, trimming, 9:16 resize, silence removal, compression, GIF, subtitles, merging, music and more — no upload, all in the browser.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/en/" target="_blank" rel="noopener noreferrer">Open ClipFeather ↗</a></div>
 </section>
 </main>
 <footer class="site-footer">
@@ -292,11 +292,12 @@
   <p class="foot-copy">© 2026 SheetFeather · Everything runs in your browser.</p>
  </div>
 </footer>
-<script src="../assets/vendor/xlsx.full.min.js"></script>
-<script src="../assets/vendor/papaparse.min.js"></script>
-<script src="../assets/vendor/fflate.min.js"></script>
-<script src="../assets/i18n.js"></script>
-<script src="../assets/common.js"></script>
-<script src="../assets/editor.js"></script>
+<script src="../assets/vendor/xlsx.full.min.js" defer></script>
+<script src="../assets/vendor/papaparse.min.js" defer></script>
+<script src="../assets/vendor/fflate.min.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/common.js" defer></script>
+<script src="../assets/editor.js" defer></script>
+<script src="../assets/site-extra.js" defer></script>
 </body>
 </html>

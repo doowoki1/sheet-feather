@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-5lklsF5XSwyae1ozI6+9xFEU9N4mh3Gzp0bsyjL5HSg=&#x27; &#x27;sha256-slP8cqhK8Vu0tQAT6lVGmrMKKSA5ZAX0gOiJ0HzhHTM=&#x27; &#x27;sha256-A2wF0++bkTEWKDhm9kf6uCRKOkv6JoTzEbaBwdrfhzs=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-5lklsF5XSwyae1ozI6+9xFEU9N4mh3Gzp0bsyjL5HSg=&#x27; &#x27;sha256-PQ4g4UJcz8cJZzaD+QdTEuWuIUKgnZauZvrItnWec+w=&#x27; &#x27;sha256-A2wF0++bkTEWKDhm9kf6uCRKOkv6JoTzEbaBwdrfhzs=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>CSV ↔ Excel 変換 — 無料オンライン CSV・XLSX 相互変換 | SheetFeather</title>
 <meta name="description" content="CSV を Excel(XLSX) に、Excel シートを CSV に変換します。区切り文字・文字コード・シートを選び、アップロードなしでブラウザ内処理。貼り付け・サンプルにも対応。">
@@ -108,7 +108,7 @@
       "name": "ODS（OpenDocument）や旧式の XLS ファイルも開けますか？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "はい。.xlsx・.xls・.ods ファイルをすべて読み込み、表データとして変換します。ODS・XLS はシート構成とセルの値のみを読み取ります。"
+        "text": "いいえ。.xlsx と .xls は読み込めますが、ODS（.ods）は対応していません。LibreOffice などで XLSX に保存してからアップロードしてください。Numbers（.numbers）やパスワード付きファイルも先に XLSX か CSV に保存してください。"
       }
     },
     {
@@ -207,10 +207,10 @@
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="変換する CSV・Excel ファイルをドラッグ＆ドロップ">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <strong>変換する CSV・Excel ファイルをドラッグ＆ドロップ</strong>
-    <span class="hint">CSV · TSV · TXT · XLSX · XLS · ODS — クリックで選択、または下の欄に表を貼り付け</span>
+    <span class="hint">CSV · TSV · TXT · XLSX · XLS — クリックで選択、または下の欄に表を貼り付け</span>
     <span class="drop-pill" aria-hidden="true">ファイルを選択</span>
     <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>ファイルはこの端末内だけで処理されます</span>
-    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="ファイルを選択 — 変換する CSV・Excel ファイルをドラッグ＆ドロップ">
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" aria-label="ファイルを選択 — 変換する CSV・Excel ファイルをドラッグ＆ドロップ">
   </div>
 </div>
 <div class="panel paste-panel" id="paste-panel">
@@ -242,7 +242,7 @@
   </div>
 <section class="section steps">
 <h2>使い方</h2>
-<ol><li>CSV・TSV・TXT または Excel(.xlsx/.xls/.ods) ファイルをドラッグ＆ドロップするか、表をコピーして下の貼り付け欄に貼り付けます。変換方向は自動で決まります。</li><li>CSV なら区切り文字と文字コードを確認し、Excel なら変換するシートと CSV の区切り文字を選びます。</li><li>「変換する」を押すとすぐにダウンロードできます。結果は .xlsx または .csv で保存されます。</li></ol>
+<ol><li>CSV・TSV・TXT または Excel(.xlsx/.xls) ファイルをドラッグ＆ドロップするか、表をコピーして下の貼り付け欄に貼り付けます。変換方向は自動で決まります。</li><li>CSV なら区切り文字と文字コードを確認し、Excel なら変換するシートと CSV の区切り文字を選びます。</li><li>「変換する」を押すとすぐにダウンロードできます。結果は .xlsx または .csv で保存されます。</li></ol>
 </section>
 <section class="section">
 <h2>よくある質問 — CSV ↔ Excel 変換</h2>
@@ -252,7 +252,7 @@
 <details><summary>ファイルなしで表を貼り付けるだけでも変換できますか？</summary><p>はい。Excel や Google スプレッドシートでコピーした表を貼り付け欄に入れて「表を読み込む」を押すか、ページ上で Ctrl+V を押すとすぐ使えます。</p></details>
 <details><summary>CSV の区切り文字は何を選べばよいですか？</summary><p>既定の「自動検出」がカンマ・セミコロン・タブ・パイプを判別します。プレビューが 1 列にまとまるときは区切り文字を手動で選んでください。</p></details>
 <details><summary>Excel のマクロ・グラフ・書式も保持されますか？</summary><p>いいえ。SheetFeather は純粋な表データ処理専用のため、セルの値だけを変換し、書式・グラフ・マクロは引き継ぎません。</p></details>
-<details><summary>ODS（OpenDocument）や旧式の XLS ファイルも開けますか？</summary><p>はい。.xlsx・.xls・.ods ファイルをすべて読み込み、表データとして変換します。ODS・XLS はシート構成とセルの値のみを読み取ります。</p></details>
+<details><summary>ODS（OpenDocument）や旧式の XLS ファイルも開けますか？</summary><p>いいえ。.xlsx と .xls は読み込めますが、ODS（.ods）は対応していません。LibreOffice などで XLSX に保存してからアップロードしてください。Numbers（.numbers）やパスワード付きファイルも先に XLSX か CSV に保存してください。</p></details>
 <details><summary>保存した CSV を Excel で開くと 1 列にまとまってしまいます。</summary><p>「BOM を含める」をオンにして UTF-8 で保存するか、xlsx に変換して開いてください。</p></details>
 </div>
 </section>
@@ -261,9 +261,9 @@
     <div class="combo-grid"><a class="combo-card" href="to-json-md.html"><strong>Excel/CSV → JSON・Markdown・HTML・SQL</strong><span>Excel・CSV の表を JSON・JSON Lines・Markdown・HTML テーブル・SQL INSERT に — プレビュー・コピー・保存</span><span class="combo-go">ツールを開く →</span></a><a class="combo-card" href="merge.html"><strong>Excel・CSV 結合</strong><span>複数の Excel/CSV ファイル・シートを 1 つに — 縦に連結、またはシートごとにまとめる</span><span class="combo-go">ツールを開く →</span></a><a class="combo-card" href="encoding-fix.html"><strong>CSV 文字化け修復</strong><span>文字化けした韓国語・日本語 CSV を修復 — UTF-8 / EUC-KR / Shift-JIS を自動判別・変換</span><span class="combo-go">ツールを開く →</span></a></div>
   </section>
 <section class="sister" aria-label="姉妹サイト">
-<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>ImgFeather — 無料の画像・PDF ツール 33 種</h2><p>画像圧縮・変換・証明写真・ぼかし・写真の自動整理から PDF 結合・署名・OCR まで 33 種。SheetFeather と同じくファイルをサーバーへ送らずブラウザ内で処理します。</p></div><a class="btn" href="https://imgfeather.com/ja/" target="_blank" rel="noopener noreferrer">imgfeather.com を開く ↗</a></div>
-<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>MP3Feather — 無料オーディオツール 14 種</h2><p>MP3 のカット・変換・結合・圧縮・無音除去・エフェクト・タグ編集・10 バンド EQ まで 14 種。音声もブラウザ内ですぐに整えられます。</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/ja/" target="_blank" rel="noopener noreferrer">MP3Feather を開く ↗</a></div>
-<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>ClipFeather — 無料の動画・ショートツール 12 種</h2><p>ショート動画スタジオ・切り抜き・9:16 変換・無音除去・圧縮・GIF・字幕・結合・BGM まで 12 種。動画もアップロードなしでブラウザ内処理。</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/ja/" target="_blank" rel="noopener noreferrer">ClipFeather を開く ↗</a></div>
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>ImgFeather — 無料の画像・PDF ツール 34 種</h2><p>画像圧縮・変換・証明写真・ぼかし・写真の自動整理から PDF 結合・署名・OCR まで 34 種。SheetFeather と同じくファイルをサーバーへ送らずブラウザ内で処理します。</p></div><a class="btn" href="https://imgfeather.com/ja/" target="_blank" rel="noopener noreferrer">imgfeather.com を開く ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>MP3Feather — 無料オーディオツール 18 種</h2><p>MP3 のカット・変換・結合・圧縮・無音除去・エフェクト・タグ編集・10 バンド EQ まで 18 種。音声もブラウザ内ですぐに整えられます。</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/ja/" target="_blank" rel="noopener noreferrer">MP3Feather を開く ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">姉妹サイト</span><h2>ClipFeather — 無料の動画・ショートツール 14 種</h2><p>ショート動画スタジオ・切り抜き・9:16 変換・無音除去・圧縮・GIF・字幕・結合・BGM まで 14 種。動画もアップロードなしでブラウザ内処理。</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/ja/" target="_blank" rel="noopener noreferrer">ClipFeather を開く ↗</a></div>
 </section>
 </main>
 <footer class="site-footer">
@@ -278,11 +278,12 @@
   <p class="foot-copy">© 2026 SheetFeather · すべての処理はブラウザ内で実行されます。</p>
  </div>
 </footer>
-<script src="../assets/vendor/xlsx.full.min.js"></script>
-<script src="../assets/vendor/papaparse.min.js"></script>
-<script src="../assets/vendor/fflate.min.js"></script>
-<script src="../assets/i18n.js"></script>
-<script src="../assets/common.js"></script>
-<script src="../assets/csv-excel.js"></script>
+<script src="../assets/vendor/xlsx.full.min.js" defer></script>
+<script src="../assets/vendor/papaparse.min.js" defer></script>
+<script src="../assets/vendor/fflate.min.js" defer></script>
+<script src="../assets/i18n.js" defer></script>
+<script src="../assets/common.js" defer></script>
+<script src="../assets/csv-excel.js" defer></script>
+<script src="../assets/site-extra.js" defer></script>
 </body>
 </html>

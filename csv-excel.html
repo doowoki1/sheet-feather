@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-TLk2JmuOyoCB5HqUa/dUATKnMHfGgVr3j8oLiCvcZig=&#x27; &#x27;sha256-y4Ou4ilj6tBeQ0YevMXVlN9Ijj6d3utLgImcpWRwdvQ=&#x27; &#x27;sha256-Mjd14pXFBvwIjeFNIYwP39mHWBDldywn0DlPMq3EQWI=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-TLk2JmuOyoCB5HqUa/dUATKnMHfGgVr3j8oLiCvcZig=&#x27; &#x27;sha256-aYMPPZP7LMUAV6H214pnX/nh3obdzlPEvARXEBqbxRc=&#x27; &#x27;sha256-Mjd14pXFBvwIjeFNIYwP39mHWBDldywn0DlPMq3EQWI=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>CSV ↔ Excel 변환 — 무료 온라인 CSV·XLSX 상호 변환 | SheetFeather</title>
 <meta name="description" content="CSV를 Excel(XLSX)로, Excel 시트를 CSV로 변환합니다. 구분자·인코딩·시트를 고르고 서버 업로드 없이 브라우저에서 바로 처리합니다. 붙여넣기·샘플 지원.">
@@ -108,7 +108,7 @@
       "name": "ODS(OpenDocument)나 구형 XLS 파일도 열 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "네. .xlsx, .xls, .ods 파일을 모두 읽어 표 데이터를 변환합니다. ODS·XLS는 시트 구성과 셀 값만 읽습니다."
+        "text": "아니요. .xlsx와 .xls는 읽을 수 있지만 ODS(.ods)는 지원하지 않습니다. LibreOffice 등에서 XLSX로 저장한 뒤 올려 주세요. Numbers(.numbers)·암호화된 파일도 먼저 XLSX나 CSV로 저장해야 합니다."
       }
     },
     {
@@ -207,10 +207,10 @@
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="변환할 CSV·Excel 파일을 끌어다 놓으세요">
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <strong>변환할 CSV·Excel 파일을 끌어다 놓으세요</strong>
-    <span class="hint">CSV · TSV · TXT · XLSX · XLS · ODS — 클릭해 선택하거나 아래에 표를 붙여넣어도 됩니다</span>
+    <span class="hint">CSV · TSV · TXT · XLSX · XLS — 클릭해 선택하거나 아래에 표를 붙여넣어도 됩니다</span>
     <span class="drop-pill" aria-hidden="true">파일 선택</span>
     <span class="drop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>파일은 이 기기 안에서만 처리됩니다</span>
-    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="파일 선택 — 변환할 CSV·Excel 파일을 끌어다 놓으세요">
+    <input class="drop-input" id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" aria-label="파일 선택 — 변환할 CSV·Excel 파일을 끌어다 놓으세요">
   </div>
 </div>
 <div class="panel paste-panel" id="paste-panel">
@@ -242,7 +242,7 @@
   </div>
 <section class="section steps">
 <h2>사용법</h2>
-<ol><li>CSV·TSV·TXT 또는 Excel(.xlsx·.xls·.ods) 파일을 끌어다 놓거나, 표를 복사해 아래 붙여넣기 상자에 붙여넣으세요. 변환 방향은 자동으로 정해집니다.</li><li>CSV라면 구분자와 인코딩을 확인하고, Excel이라면 변환할 시트와 CSV 구분자를 고르세요.</li><li>&#x27;변환하기&#x27;를 누르면 바로 내려받아집니다. 결과는 파일 형식에 맞춰 .xlsx 또는 .csv로 저장됩니다.</li></ol>
+<ol><li>CSV·TSV·TXT 또는 Excel(.xlsx·.xls) 파일을 끌어다 놓거나, 표를 복사해 아래 붙여넣기 상자에 붙여넣으세요. 변환 방향은 자동으로 정해집니다.</li><li>CSV라면 구분자와 인코딩을 확인하고, Excel이라면 변환할 시트와 CSV 구분자를 고르세요.</li><li>&#x27;변환하기&#x27;를 누르면 바로 내려받아집니다. 결과는 파일 형식에 맞춰 .xlsx 또는 .csv로 저장됩니다.</li></ol>
 </section>
 <section class="section">
 <h2>자주 묻는 질문 — CSV ↔ Excel 변환</h2>
@@ -252,7 +252,7 @@
 <details><summary>파일 없이 표만 붙여넣어도 변환되나요?</summary><p>네. 엑셀이나 구글시트에서 복사한 표를 붙여넣기 상자에 넣고 &#x27;표 불러오기&#x27;를 누르거나 페이지에서 Ctrl+V를 누르면 바로 변환할 수 있습니다.</p></details>
 <details><summary>CSV 구분자는 무엇을 골라야 하나요?</summary><p>기본 &#x27;자동 감지&#x27;가 쉼표·세미콜론·탭·파이프를 알아서 판별합니다. 미리보기가 한 칸에 몰려 보이면 구분자를 직접 골라 보세요.</p></details>
 <details><summary>Excel 매크로·차트·서식도 유지되나요?</summary><p>아니요. SheetFeather는 순수 표·데이터 처리 전용이라 서식·차트·매크로는 옮기지 않고 셀 값만 변환합니다.</p></details>
-<details><summary>ODS(OpenDocument)나 구형 XLS 파일도 열 수 있나요?</summary><p>네. .xlsx, .xls, .ods 파일을 모두 읽어 표 데이터를 변환합니다. ODS·XLS는 시트 구성과 셀 값만 읽습니다.</p></details>
+<details><summary>ODS(OpenDocument)나 구형 XLS 파일도 열 수 있나요?</summary><p>아니요. .xlsx와 .xls는 읽을 수 있지만 ODS(.ods)는 지원하지 않습니다. LibreOffice 등에서 XLSX로 저장한 뒤 올려 주세요. Numbers(.numbers)·암호화된 파일도 먼저 XLSX나 CSV로 저장해야 합니다.</p></details>
 <details><summary>저장한 CSV를 Excel에서 열면 한 줄로 붙어 나와요.</summary><p>&#x27;BOM 포함&#x27;을 켜고 UTF-8로 저장하거나, xlsx로 변환해 열어 보세요.</p></details>
 </div>
 </section>
@@ -261,9 +261,9 @@
     <div class="combo-grid"><a class="combo-card" href="to-json-md.html"><strong>Excel/CSV → JSON · Markdown · HTML · SQL</strong><span>Excel·CSV 표를 JSON·JSON Lines·Markdown·HTML Table·SQL INSERT로 — 미리보기·복사·저장</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="merge.html"><strong>엑셀·CSV 합치기</strong><span>여러 Excel/CSV 파일·시트를 하나로 — 아래로 이어붙이기 또는 시트별로 묶기</span><span class="combo-go">도구 열기 →</span></a><a class="combo-card" href="encoding-fix.html"><strong>CSV 인코딩 복구</strong><span>깨진 한글·일본어 CSV 복구 — UTF-8 / EUC-KR / Shift-JIS 자동 감지 및 변환</span><span class="combo-go">도구 열기 →</span></a></div>
   </section>
 <section class="sister" aria-label="자매 사이트">
-<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 33종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 33종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
-<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 14종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 14종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
-<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 12종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 12종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 34종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 34종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 18종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 18종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 14종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 14종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
 </section>
 </main>
 <footer class="site-footer">
@@ -278,11 +278,12 @@
   <p class="foot-copy">© 2026 SheetFeather · 모든 처리는 브라우저에서 실행됩니다.</p>
  </div>
 </footer>
-<script src="assets/vendor/xlsx.full.min.js"></script>
-<script src="assets/vendor/papaparse.min.js"></script>
-<script src="assets/vendor/fflate.min.js"></script>
-<script src="assets/i18n.js"></script>
-<script src="assets/common.js"></script>
-<script src="assets/csv-excel.js"></script>
+<script src="assets/vendor/xlsx.full.min.js" defer></script>
+<script src="assets/vendor/papaparse.min.js" defer></script>
+<script src="assets/vendor/fflate.min.js" defer></script>
+<script src="assets/i18n.js" defer></script>
+<script src="assets/common.js" defer></script>
+<script src="assets/csv-excel.js" defer></script>
+<script src="assets/site-extra.js" defer></script>
 </body>
 </html>

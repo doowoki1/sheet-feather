@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-IjJeNcp1VGEiJIZ8URMoyTCVaUt8yeK0G+QMnnSfh/s=&#x27; &#x27;sha256-Mn8Fsik8sXaf+fu49xhCV9gJuVWLoeGGAtWatBfG/yc=&#x27; &#x27;sha256-WmRkusgljrpLslGjoyaCzfM6SQRqAMR1sSdcWkjcmTk=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-IjJeNcp1VGEiJIZ8URMoyTCVaUt8yeK0G+QMnnSfh/s=&#x27; &#x27;sha256-5m+lqOyss1dQu/7LJHvMlo+/cby6KAWU3Bcixm58KB8=&#x27; &#x27;sha256-WmRkusgljrpLslGjoyaCzfM6SQRqAMR1sSdcWkjcmTk=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>SheetFeather — 무료 엑셀·CSV 데이터 도구 11종 (브라우저 로컬 처리)</title>
 <meta name="description" content="CSV ↔ Excel 변환, JSON·Markdown·HTML·SQL 변환, 깨진 한글 인코딩 복구, VLOOKUP(키 기준 병합), 데이터 클리너, 엑셀 합치기·쪼개기, 중복 행 제거, 개인정보 마스킹, 두 파일 비교, 온라인 표 편집기까지 11종. 서버 전송 0%, 로그인 없이 브라우저에서 처리합니다.">
@@ -14,6 +14,10 @@
 <link rel="alternate" hreflang="en" href="https://doowoki1.github.io/sheet-feather/en/">
 <link rel="alternate" hreflang="ja" href="https://doowoki1.github.io/sheet-feather/ja/">
 <link rel="alternate" hreflang="x-default" href="https://doowoki1.github.io/sheet-feather/">
+<!-- 소유확인: 코드 발급 후 content 값을 넣고 주석을 푸세요. Search Console·네이버 서치어드바이저에 사이트맵(sitemap.xml)도 함께 제출하세요.
+<meta name="google-site-verification" content="">
+<meta name="naver-site-verification" content="">
+-->
 <meta name="theme-color" content="#14532d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SheetFeather">
@@ -94,7 +98,7 @@
       "name": "자매 사이트에는 무엇이 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "ImgFeather(imgfeather.com)는 이미지·PDF 도구 33종, MP3Feather는 오디오 도구 14종, ClipFeather는 영상·쇼츠 도구 12종을 무료로 제공합니다. 모두 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다."
+        "text": "ImgFeather(imgfeather.com)는 이미지·PDF 도구 34종, MP3Feather는 오디오 도구 18종, ClipFeather는 영상·쇼츠 도구 14종을 무료로 제공합니다. 모두 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다."
       }
     }
   ]
@@ -182,13 +186,13 @@
 <details><summary>파일 없이 붙여넣은 표만으로도 쓸 수 있나요?</summary><p>네. VLOOKUP 병합, 데이터 클리너, 온라인 표 편집기, CSV 변환, JSON·Markdown·HTML·SQL 변환, 중복 제거, 개인정보 마스킹은 붙여넣기 상자로 바로 처리할 수 있고, 11종 모든 도구에 원클릭 샘플 데이터 버튼이 있습니다.</p></details>
 <details><summary>엑셀 서식·차트·매크로도 유지되나요?</summary><p>아니요. SheetFeather는 순수 표·데이터 처리 전용입니다. 셀 값과 표 구조만 다루며 서식·차트·수식 계산·VBA 매크로는 옮기지 않습니다.</p></details>
 <details><summary>큰 파일도 처리할 수 있나요?</summary><p>수만 행 규모의 CSV·XLSX는 PC·최신 휴대폰 브라우저에서 충분히 처리됩니다. 수십만 행처럼 아주 큰 파일은 브라우저 메모리를 많이 쓰므로 PC의 최신 브라우저를 권장합니다.</p></details>
-<details><summary>자매 사이트에는 무엇이 있나요?</summary><p>ImgFeather(imgfeather.com)는 이미지·PDF 도구 33종, MP3Feather는 오디오 도구 14종, ClipFeather는 영상·쇼츠 도구 12종을 무료로 제공합니다. 모두 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></details>
+<details><summary>자매 사이트에는 무엇이 있나요?</summary><p>ImgFeather(imgfeather.com)는 이미지·PDF 도구 34종, MP3Feather는 오디오 도구 18종, ClipFeather는 영상·쇼츠 도구 14종을 무료로 제공합니다. 모두 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></details>
 </div>
 </section>
 <section class="sister" aria-label="자매 사이트">
-<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 33종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 33종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
-<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 14종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 14종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
-<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 12종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 12종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
+<div class="sister-card sister-card-img"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ImgFeather — 무료 이미지·PDF 도구 34종</h2><p>이미지 압축·변환·증명사진·블러·사진 자동 정리부터 PDF 합치기·서명·OCR까지 34종. SheetFeather와 같은 방식으로 파일을 서버로 보내지 않고 브라우저에서 처리합니다.</p></div><a class="btn" href="https://imgfeather.com/" target="_blank" rel="noopener noreferrer">imgfeather.com 방문 ↗</a></div>
+<div class="sister-card sister-card-mp3"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>MP3Feather — 무료 오디오 도구 18종</h2><p>MP3 자르기·변환·합치기·압축·무음 제거·이펙트·태그 편집·10밴드 EQ까지 18종. 소리도 브라우저 안에서 바로 다듬습니다.</p></div><a class="btn" href="https://doowoki1.github.io/audio-feather/" target="_blank" rel="noopener noreferrer">MP3Feather 열기 ↗</a></div>
+<div class="sister-card sister-card-clip"><div class="sister-body"><span class="sister-kicker">자매 사이트</span><h2>ClipFeather — 무료 영상·쇼츠 도구 14종</h2><p>쇼츠 스튜디오·영상 자르기·9:16 변환·무음 제거·용량 압축·GIF·자막 입히기·합치기·음악 넣기까지 14종. 영상도 서버 업로드 없이 브라우저에서 처리합니다.</p></div><a class="btn" href="https://doowoki1.github.io/clip-feather/" target="_blank" rel="noopener noreferrer">ClipFeather 열기 ↗</a></div>
 </section>
   <noscript><p class="notice" style="margin-top:16px">SheetFeather 도구는 JavaScript로 동작합니다. 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
 </main>
@@ -204,7 +208,8 @@
   <p class="foot-copy">© 2026 SheetFeather · 모든 처리는 브라우저에서 실행됩니다.</p>
  </div>
 </footer>
-<script src="assets/i18n.js"></script>
-<script src="assets/common.js"></script>
+<script src="assets/i18n.js" defer></script>
+<script src="assets/common.js" defer></script>
+<script src="assets/site-extra.js" defer></script>
 </body>
 </html>

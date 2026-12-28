@@ -82,7 +82,7 @@ python3 scripts/guard_check.py
 - 모든 페이지의 CSP: `default-src 'none'`, `connect-src 'none'`(네트워크 요청 차단), `script-src 'self'`(+ JSON-LD 해시), `form-action 'none'`.
 - 외부 CDN·폰트·분석 스크립트를 쓰지 않습니다. `assets/vendor/`의 라이브러리를 사이트에 함께 번들해 오프라인에서도 동작합니다.
 - 자체 제작 JS(`assets/*.js`, `assets/vendor/` 제외)는 CSP 안전 옵션으로 압축·난독화해 배포하며, 허용 도메인(`doowoki1.github.io`, `sheetfeather.com`, `www.sheetfeather.com`, `localhost`, `127.0.0.1`) 외의 호스트에서는 실행되지 않는 가드가 들어 있습니다. 난독화 전 원본 소스와 빌드 스크립트는 공개 저장소에 두지 않습니다.
-- 쿠키·localStorage·IndexedDB를 사용하지 않습니다(업로드한 파일 내용을 어디에도 저장하지 않음).
+- 쿠키·IndexedDB를 사용하지 않습니다. localStorage에는 도구 설정값(구분자·출력 형식 등)만 저장하고, 업로드한 파일 내용은 어디에도 저장하지 않습니다.
 - Excel은 순수 표·데이터 처리만 수행합니다(서식·차트·수식 재계산·VBA 매크로 미지원).
 
 ## 배포
@@ -98,3 +98,8 @@ python3 scripts/guard_check.py
 - `assets/vendor/xlsx.full.min.js` — SheetJS Community Edition, Apache License 2.0 (`assets/vendor/xlsx.LICENSE.txt`)
 - `assets/vendor/papaparse.min.js` — PapaParse, MIT (`assets/vendor/papaparse.LICENSE.txt`)
 - `assets/vendor/fflate.min.js` — fflate, MIT (https://github.com/101arrowz/fflate)
+
+## 소유확인 (Search Console · 네이버 서치어드바이저)
+
+- ko/en/ja 홈 `<head>`에 주석 처리된 `google-site-verification` / `naver-site-verification` 메타태그 자리가 있습니다.
+- 코드 발급 후 content 값을 넣고 주석을 풀어 배포한 뒤, 각 콘솔에 `sitemap.xml`을 제출하세요.
