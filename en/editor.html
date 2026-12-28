@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-ToyJu4mU35Xy1rzHjUBmSxbbg6+en7sJ8Tcp2k+yc7Y=&#x27; &#x27;sha256-3Pdi7eCOmq8kEpU7+K4lihbm8MX51dM7oROs8h542yQ=&#x27; &#x27;sha256-+H6YXdqZMNcGa2IE/r67jVGH+VAsNMPt4ubm/PpY7Eg=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-ToyJu4mU35Xy1rzHjUBmSxbbg6+en7sJ8Tcp2k+yc7Y=&#x27; &#x27;sha256-aiKlrx+BV6XgQqwd82GdH7TYF95YKgSPP5KCFHnIWe4=&#x27; &#x27;sha256-+H6YXdqZMNcGa2IE/r67jVGH+VAsNMPt4ubm/PpY7Eg=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Online Table Viewer &amp; Quick Editor — paste, sort, filter, find &amp; replace | SheetFeather</title>
 <meta name="description" content="Paste or upload a CSV or Excel table, edit cells right in your browser, sort columns, filter in real time, find and replace, transpose rows and columns, delete columns and save as XLSX or CSV — all locally, with no upload.">
@@ -100,7 +100,7 @@
       "name": "What formats can I save?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). The default save buttons write only the sheet you are editing, keeping its original sheet name, while Save all sheets as XLSX writes every sheet with its edits under the original sheet names in one file. Hidden columns are left out of the result. Everything runs inside your browser."
+        "text": "Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). Save current sheet only writes only the sheet you are editing, keeping its original sheet name, while Save all sheets as XLSX writes every sheet with its edits under the original sheet names in one file. Hidden columns are left out of the result. Everything runs inside your browser."
       }
     },
     {
@@ -194,7 +194,7 @@
     <p class="note">Edited sheets are saved with their changes and sheets you did not open are saved as they are, all under their original sheet names. Hidden columns are left out.</p>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>Save as CSV</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="csv-safe"><span>Prevent formula injection when saving CSV<small>Adds a leading apostrophe (') to cells that start with =, +, - or @ so Excel does not run them as formulas.</small></span></label>
-    <p class="note ed-save-warn">Table viewer &amp; quick editor only — formulas (converted to calculated values), formatting, column widths, merged cells, charts and other sheets are not preserved; the default save writes only the currently selected sheet to a new file, while Save all sheets as XLSX writes every edited sheet under its original sheet name. Hidden columns are left out.</p>
+    <p class="note ed-save-warn">Table viewer &amp; quick editor only — formulas (converted to calculated values), formatting, column widths, merged cells, charts and other sheets are not preserved; Save current sheet only writes only the currently selected sheet to a new file, while Save all sheets as XLSX writes every edited sheet under its original sheet name. Hidden columns are left out.</p>
   </div>
   <div class="field"><button class="btn btn-ghost btn-sm btn-block" id="reset-btn" type="button" disabled>Reset to original</button></div>
 </div>
@@ -256,7 +256,7 @@
   </div>
 <section class="section steps">
 <h2>How to use</h2>
-<ol><li>Upload a CSV/Excel file, or paste a table copied from Excel or Google Sheets into the paste box (Ctrl+V). For a multi-sheet workbook, choose the sheet to edit in the sheet selector.</li><li>Click a cell to edit it, click a column name to sort, or type in the search box to filter rows. You can also undo/redo (Ctrl+Z / Ctrl+Y), add or delete rows, and move between pages.</li><li>Refine the table with find &amp; replace, transpose, delete or hide columns, then save it as XLSX or CSV. The default save writes only the current sheet, while Save all sheets as XLSX writes every edited sheet under its original sheet name in one file (hidden columns are left out; formulas and formatting are not preserved).</li></ol>
+<ol><li>Upload a CSV/Excel file, or paste a table copied from Excel or Google Sheets into the paste box (Ctrl+V). For a multi-sheet workbook, choose the sheet to edit in the sheet selector.</li><li>Click a cell to edit it, click a column name to sort, or type in the search box to filter rows. You can also undo/redo (Ctrl+Z / Ctrl+Y), add or delete rows, and move between pages.</li><li>Refine the table with find &amp; replace, transpose, delete or hide columns, then save it as XLSX or CSV. Save current sheet only writes only the current sheet, while Save all sheets as XLSX writes every edited sheet under its original sheet name in one file (hidden columns are left out; formulas and formatting are not preserved).</li></ol>
 </section>
 <section class="section">
 <h2>Frequently asked questions — Online Table Viewer &amp; Quick Editor</h2>
@@ -265,7 +265,7 @@
 <details><summary>Does editing change the original file?</summary><p>No. Files are edited in browser memory only and your original stays untouched. Save the result as a new XLSX or CSV file.</p></details>
 <details><summary>How do sorting, filtering and find &amp; replace work?</summary><p>Click a column name to cycle ascending → descending → original order. Typing in the search box filters rows instantly, and find &amp; replace has a case-sensitive option.</p></details>
 <details><summary>Can I transpose, delete or hide columns?</summary><p>Yes. Transpose swaps rows and columns, and you can delete a column with the ✕ in its header or delete several checked columns at once. Check columns and use Hide to tuck them away on screen, then Show all to bring them back.</p></details>
-<details><summary>What formats can I save?</summary><p>Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). The default save buttons write only the sheet you are editing, keeping its original sheet name, while Save all sheets as XLSX writes every sheet with its edits under the original sheet names in one file. Hidden columns are left out of the result. Everything runs inside your browser.</p></details>
+<details><summary>What formats can I save?</summary><p>Save as XLSX (Excel workbook) or CSV (UTF-8 BOM). Save current sheet only writes only the sheet you are editing, keeping its original sheet name, while Save all sheets as XLSX writes every sheet with its edits under the original sheet names in one file. Hidden columns are left out of the result. Everything runs inside your browser.</p></details>
 <details><summary>Are formulas and formatting preserved?</summary><p>No. This is a table viewer and quick editor that handles raw cell values only. Formulas are converted to their calculated values, and formatting, column widths, merged cells, charts and other sheets are not preserved. Numeric, date and boolean cell types in unchanged cells are kept as they are.</p></details>
 <details><summary>Can I edit a table with more than 500 rows?</summary><p>Yes. Rows are paged 100 at a time, so the Previous/Next buttons let you open and edit rows past 501 too. Cell edits, row add/delete, column delete, find &amp; replace, sorting and transpose can be undone with Ctrl+Z and redone with Ctrl+Y.</p></details>
 </div>
