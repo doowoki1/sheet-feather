@@ -189,8 +189,8 @@
     <p class="note">Hides the checked columns. Hidden columns are only hidden on screen and are left out when you save.</p>
   </div>
   <div class="field"><span class="field-label">Save</span>
-    <button class="btn btn-ghost btn-block" id="save-xlsx" type="button" disabled>Save as XLSX</button>
     <button class="btn btn-primary btn-block" id="save-all-xlsx" type="button" disabled>Save all sheets as XLSX (with edits)</button>
+    <button class="btn btn-ghost btn-block" id="save-xlsx" type="button" disabled>Save current sheet only as XLSX</button>
     <p class="note">Edited sheets are saved with their changes and sheets you did not open are saved as they are, all under their original sheet names. Hidden columns are left out.</p>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>Save as CSV</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="csv-safe"><span>Prevent formula injection when saving CSV<small>Adds a leading apostrophe (') to cells that start with =, +, - or @ so Excel does not run them as formulas.</small></span></label>

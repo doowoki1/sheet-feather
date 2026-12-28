@@ -189,8 +189,8 @@
     <p class="note">チェックした列を隠します。隠した列は画面上でのみ非表示になり、保存時は結果から除外されます。</p>
   </div>
   <div class="field"><span class="field-label">保存</span>
-    <button class="btn btn-ghost btn-block" id="save-xlsx" type="button" disabled>XLSX で保存</button>
     <button class="btn btn-primary btn-block" id="save-all-xlsx" type="button" disabled>すべてのシートを XLSX で保存（編集を反映）</button>
+    <button class="btn btn-ghost btn-block" id="save-xlsx" type="button" disabled>現在のシートのみ XLSX で保存</button>
     <p class="note">編集したシートは変更を反映し、開いていないシートは元のまま、元のシート名でまとめて保存します。隠した列は除外されます。</p>
     <button class="btn btn-ghost btn-block" id="save-csv" type="button" disabled>CSV で保存</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" id="csv-safe"><span>CSV 保存時に数式インジェクションを防止<small>=, +, -, @ で始まるセルの先頭に ' を付け、Excel で数式として実行されないようにします。</small></span></label>
