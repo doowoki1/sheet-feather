@@ -1,11 +1,11 @@
-# SheetFeather — 엑셀 · CSV · 데이터 로컬 도구 11종 (한국어 · English · 日本語)
+# SheetFeather — 엑셀 · CSV · 데이터 로컬 도구 12종 (한국어 · English · 日本語)
 
 **100% 브라우저 처리 · 서버 전송 0% · 로그인 없음 · 무료 무제한**
 
 CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진 한글 인코딩 복구, VLOOKUP 키 병합, 데이터 클리너, 합치기, 쪼개기, 중복 제거, 개인정보 마스킹, 두 파일 비교, 온라인 표 뷰어·빠른 편집기까지 —
 파일이 기기 밖으로 나가지 않는 정적 웹앱(HTML + CSS + Vanilla JS)입니다.
 
-## 도구 11종 (한국어 / English / 日本語)
+## 도구 12종 (한국어 / English / 日本語)
 
 | 도구 | 파일 | 설명 |
 | --- | --- | --- |
@@ -19,19 +19,20 @@ CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진
 | 두 엑셀·CSV 비교 | `diff.html` | 추가·삭제·수정 행 하이라이트 + 차이점 보고서(XLSX) |
 | 온라인 표 뷰어 · 빠른 편집기 | `editor.html` | 붙여넣기·업로드, 셀 편집·정렬·실시간 검색·찾기 바꾸기·행열 뒤집기·열 삭제·열 숨기기 → XLSX/CSV, 전체 시트 함께 저장 |
 | VLOOKUP · 키 기준 두 파일 병합 | `vlookup.html` | 기준 표 A의 키로 참조 표 B를 찾아 열을 붙이기 (Left/Inner Join, 매칭·미매칭 요약, 붙여넣기·샘플) |
+| 그룹 집계 · 요약 | `summarize.html` | 그룹 열 기준 합계·평균·중앙값·최소·최대·개수·고윳값·결측, 막대 보기, CSV 저장 (붙여넣기·CSV) |
 | 데이터 클리너 | `cleaner.html` | 공백 정리, 빈 행·열 제거, 대소문자 변환, 열 나누기·합치기, 수식 주입 방지 (붙여넣기·샘플) |
 
-- **한국어**: `/` (루트) — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`, `404.html`
-- **English**: `/en/` — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
-- **日本語**: `/ja/` — 11종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
+- **한국어**: `/` (루트) — 12종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`, `404.html`
+- **English**: `/en/` — 12종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
+- **日本語**: `/ja/` — 12종 도구 + `index.html`, `about.html`, `privacy.html`, `terms.html`
 - 모든 도구 화면의 정적 라벨은 빌드 시 언어별 HTML로 생성하고, 동적 메시지는 `assets/i18n.js`의 `ko/en/ja` 사전을 `common.js`의 `SF.t(key, vars)`로 참조합니다.
 
 ## 폴더 구조
 
 ```
 .
-├── index.html, <tool>.html        # 한국어 페이지 (11종 도구 + about/privacy/terms)
-├── en/, ja/                       # 영문·일문 페이지 (11종 도구 + 랜딩·정책)
+├── index.html, <tool>.html        # 한국어 페이지 (12종 도구 + about/privacy/terms)
+├── en/, ja/                       # 영문·일문 페이지 (12종 도구 + 랜딩·정책)
 ├── assets/
 │   ├── style.css                  # 공통 스타일 (Feather 패밀리 룩, 그린+앰버)
 │   ├── i18n.js                    # ko/en/ja UI·샘플 데이터 사전 (난독화 배포본)
@@ -50,7 +51,7 @@ CSV ↔ Excel 변환부터 JSON·Markdown·HTML Table·SQL INSERT 변환, 깨진
 ├── .github/workflows/ci.yml       # GitHub Actions CI (check_static + e2e_test)
 ├── favicon.ico, favicon.svg, favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png
 ├── manifest.webmanifest
-├── robots.txt, sitemap.xml        # 11종 도구 + 정적 페이지 × ko/en/ja, hreflang 포함
+├── robots.txt, sitemap.xml        # 12종 도구 + 정적 페이지 × ko/en/ja, hreflang 포함
 ├── .nojekyll
 └── 404.html
 ```

@@ -1,6 +1,6 @@
 /* SheetFeather service worker: core shell precache, HTML network-first, assets stale-while-revalidate */
-const CACHE = 'sheetfeather-v1';
-const SHELL = ['./','./index.html','./en/','./ja/','./assets/style.css','./assets/site-extra.js','./manifest.webmanifest','./favicon.svg'];
+const CACHE = 'sheetfeather-v2';
+const SHELL = ['./','./index.html','./en/','./ja/','./assets/style.css','./assets/site-extra.js','./manifest.webmanifest','./favicon.svg','./summarize.html','./en/summarize.html','./assets/summarize.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

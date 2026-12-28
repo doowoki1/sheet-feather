@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-8gX6iRcLbSQhoYA24rMGzDYS4+F0aosKyRm6r211Q5A=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>그룹 집계 · 요약 — 합계·평균·중앙값·개수 | SheetFeather</title>
+<meta name="description" content="CSV·붙여넣은 표를 열 기준으로 그룹 집계해 합계, 평균, 중앙값, 최소, 최대, 개수, 고윳값, 결측치를 브라우저에서 계산하고 CSV로 저장합니다. 업로드 없음.">
+<meta name="keywords" content="group by csv, pivot table online, summarize csv, aggregate spreadsheet">
+<link rel="canonical" href="https://doowoki1.github.io/sheet-feather/summarize.html">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#14532d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SheetFeather">
+<meta property="og:title" content="그룹 집계 · 요약 — 합계·평균·중앙값·개수 | SheetFeather">
+<meta property="og:description" content="CSV·붙여넣은 표를 열 기준으로 그룹 집계해 합계, 평균, 중앙값, 최소, 최대, 개수, 고윳값, 결측치를 브라우저에서 계산하고 CSV로 저장합니다. 업로드 없음.">
+<meta property="og:url" content="https://doowoki1.github.io/sheet-feather/summarize.html">
+<meta property="og:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "그룹 집계 · 요약 — 합계·평균·중앙값·개수",
+  "url": "https://doowoki1.github.io/sheet-feather/summarize.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "CSV·붙여넣은 표를 열 기준으로 그룹 집계해 합계, 평균, 중앙값, 최소, 최대, 개수, 고윳값, 결측치를 브라우저에서 계산하고 CSV로 저장합니다. 업로드 없음."
+}
+</script>
+</head>
+<body>
+<main id="main" class="wrap">
+<div class="page-head"><p class="crumbs"><a href="./">SheetFeather</a> › <span>그룹 집계 · 요약</span></p>
+<h1>그룹 집계 · 요약</h1><p class="lead">표를 붙여넣거나 CSV 파일을 올리고, 그룹 열과 값 열을 고르면 합계·평균·중앙값·최소·최대·개수를 바로 계산합니다. 파일은 서버로 가지 않습니다.</p></div>
+<div class="panel">
+<div class="field"><label class="field-label" for="sum-file">CSV / TSV</label><input class="input" id="sum-file" type="file" accept=".csv,.tsv,.txt"></div>
+<div class="field"><label class="field-label" for="sum-paste">표 붙여넣기 (Excel · Google Sheets · CSV)</label>
+<textarea class="textarea" id="sum-paste" rows="7" spellcheck="false" placeholder="Region,Sales&#10;Seoul,120&#10;Busan,90&#10;Seoul,80"></textarea></div>
+<div class="btn-row"><button class="btn" id="sum-sample" type="button">샘플 데이터</button></div>
+<div class="field"><label class="field-label" for="sum-group">그룹 열</label><select class="select" id="sum-group"></select></div>
+<div class="field"><label class="field-label" for="sum-value">값 열 (숫자)</label><select class="select" id="sum-value"></select></div>
+<div class="btn-row"><button class="btn btn-primary" id="sum-run" type="button">집계하기</button>
+<button class="btn" id="sum-download" type="button" disabled>결과 CSV 저장</button></div>
+<p class="note">첫 행은 헤더로 봅니다. 쉼표·탭 구분을 자동 감지합니다.</p>
+<p class="note" id="sum-status" role="status" aria-live="polite"></p>
+<div id="sum-result" style="overflow-x:auto"></div>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap"><p class="foot-copy">© 2026 SheetFeather · Everything runs in your browser. <a href="en/">English tools</a> · <a href="./">SheetFeather</a></p></div></footer>
+<script src="assets/site-extra.js" defer></script>
+<script src="assets/summarize.js" defer></script>
+</body>
+</html>

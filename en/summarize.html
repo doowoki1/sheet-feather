@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;sha256-fmDx15yd9mWKxQ52rB8M1iPamrDxAW4Bkiob9JKbEok=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; frame-src &#x27;none&#x27;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Group By &amp; Summarize CSV Online — sum, average, median, count | SheetFeather</title>
+<meta name="description" content="Group a CSV or pasted table by any column and calculate sum, average, median, min, max, count, distinct values and missing values in your browser. No upload.">
+<meta name="keywords" content="group by csv, pivot table online, summarize csv, aggregate spreadsheet">
+<link rel="canonical" href="https://doowoki1.github.io/sheet-feather/en/summarize.html">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#14532d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SheetFeather">
+<meta property="og:title" content="Group By &amp; Summarize CSV Online — sum, average, median, count | SheetFeather">
+<meta property="og:description" content="Group a CSV or pasted table by any column and calculate sum, average, median, min, max, count, distinct values and missing values in your browser. No upload.">
+<meta property="og:url" content="https://doowoki1.github.io/sheet-feather/en/summarize.html">
+<meta property="og:image" content="https://doowoki1.github.io/sheet-feather/assets/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Group By & Summarize CSV Online — sum, average, median, count",
+  "url": "https://doowoki1.github.io/sheet-feather/en/summarize.html",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Group a CSV or pasted table by any column and calculate sum, average, median, min, max, count, distinct values and missing values in your browser. No upload."
+}
+</script>
+</head>
+<body>
+<main id="main" class="wrap">
+<div class="page-head"><p class="crumbs"><a href="./">SheetFeather</a> › <span>Group By &amp; Summarize</span></p>
+<h1>Group By &amp; Summarize</h1><p class="lead">Paste a table or upload a CSV, pick a group column and a value column, and get sum, average, median, min, max and count instantly. Nothing is uploaded.</p></div>
+<div class="panel">
+<div class="field"><label class="field-label" for="sum-file">CSV / TSV</label><input class="input" id="sum-file" type="file" accept=".csv,.tsv,.txt"></div>
+<div class="field"><label class="field-label" for="sum-paste">Paste a table (Excel · Google Sheets · CSV)</label>
+<textarea class="textarea" id="sum-paste" rows="7" spellcheck="false" placeholder="Region,Sales&#10;Seoul,120&#10;Busan,90&#10;Seoul,80"></textarea></div>
+<div class="btn-row"><button class="btn" id="sum-sample" type="button">Sample data</button></div>
+<div class="field"><label class="field-label" for="sum-group">Group by column</label><select class="select" id="sum-group"></select></div>
+<div class="field"><label class="field-label" for="sum-value">Value column (numeric)</label><select class="select" id="sum-value"></select></div>
+<div class="btn-row"><button class="btn btn-primary" id="sum-run" type="button">Summarize</button>
+<button class="btn" id="sum-download" type="button" disabled>Download result CSV</button></div>
+<p class="note">The first row is treated as the header. Comma and tab delimiters are auto-detected.</p>
+<p class="note" id="sum-status" role="status" aria-live="polite"></p>
+<div id="sum-result" style="overflow-x:auto"></div>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap"><p class="foot-copy">© 2026 SheetFeather · Everything runs in your browser. <a href="./">English tools</a> · <a href="../">SheetFeather</a></p></div></footer>
+<script src="../assets/site-extra.js" defer></script>
+<script src="../assets/summarize.js" defer></script>
+</body>
+</html>
