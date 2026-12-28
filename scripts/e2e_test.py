@@ -614,9 +614,9 @@ def test_static(browser):
     page.goto(BASE + 'index.html')
     check('홈 타이틀', 'SheetFeather' in page.title(), page.title())
     cards = page.locator('.tools-grid .tool-card').count()
-    check('홈 도구 카드 11개', cards == 11, cards)
+    check('홈 도구 카드 12개', cards == 12, cards)
     hrefs = page.locator('.tools-grid .tool-card').evaluate_all('els => els.map(e => e.getAttribute("href"))')
-    check('홈 카드 링크 11종', hrefs == ['csv-excel.html', 'to-json-md.html', 'encoding-fix.html', 'merge.html', 'split.html', 'dedupe.html', 'masking.html', 'diff.html', 'editor.html', 'vlookup.html', 'cleaner.html'], hrefs)
+    check('홈 카드 링크 12종', hrefs == ['csv-excel.html', 'to-json-md.html', 'encoding-fix.html', 'merge.html', 'split.html', 'dedupe.html', 'masking.html', 'diff.html', 'editor.html', 'vlookup.html', 'cleaner.html', 'summarize.html'], hrefs)
     csp = page.get_attribute('meta[http-equiv="Content-Security-Policy"]', 'content')
     check('CSP: connect-src none', "connect-src 'none'" in csp and "default-src 'none'" in csp, csp[:80])
     # 드롭다운 동작
@@ -1135,7 +1135,7 @@ def test_i18n_pages(browser):
                 check('%s/%s CSP 엄격 유지' % (lang, pg), False, csp[:80])
         page.goto(BASE + lang + '/index.html')
         hrefs = page.locator('.tools-grid .tool-card').evaluate_all('els => els.map(e => e.getAttribute("href"))')
-        check(lang + ' 홈 카드 11개 · 같은 언어 링크', hrefs == ['csv-excel.html', 'to-json-md.html', 'encoding-fix.html', 'merge.html', 'split.html', 'dedupe.html', 'masking.html', 'diff.html', 'editor.html', 'vlookup.html', 'cleaner.html'], hrefs)
+        check(lang + ' 홈 카드 12개 · 같은 언어 링크', hrefs == ['csv-excel.html', 'to-json-md.html', 'encoding-fix.html', 'merge.html', 'split.html', 'dedupe.html', 'masking.html', 'diff.html', 'editor.html', 'vlookup.html', 'cleaner.html', 'summarize.html'], hrefs)
         page.click('.nav-dd-btn')
         dd = page.locator('#dd-tools a').evaluate_all('els => els.map(e => e.getAttribute("href"))')
         check(lang + ' 드롭다운 11개 · 같은 언어 링크', len(dd) == 11 and all(not h.startswith('../') and not h.startswith('/') for h in dd), dd)
@@ -1163,12 +1163,12 @@ def test_i18n_pages(browser):
     check('ko 도구 페이지 언어 전환 링크(en/ja 도구)', 'en:en/csv-excel.html' in sw and 'ja:ja/csv-excel.html' in sw, sw)
     page.goto(BASE + 'index.html')
     cards = page.locator('.tools-grid .tool-card').count()
-    check('ko 홈 카드 11개', cards == 11, cards)
+    check('ko 홈 카드 12개', cards == 12, cards)
 
     # sitemap
     sm = urllib.request.urlopen(BASE + 'sitemap.xml').read().decode('utf-8')
     locs = re.findall(r'<loc>([^<]+)</loc>', sm)
-    check('sitemap 45개 URL(15페이지×3언어)', len(locs) == 45, len(locs))
+    check('sitemap 58개 URL(기본 45 + 집계 3 + 영문 랜딩 9 + 라이선스 1)', len(locs) == 58, len(locs))
     PROD = 'https://doowoki1.github.io/sheet-feather/'
     need = [PROD + 'editor.html', PROD + 'en/editor.html', PROD + 'ja/editor.html',
             PROD + 'vlookup.html', PROD + 'en/vlookup.html', PROD + 'ja/vlookup.html',
@@ -1635,16 +1635,16 @@ def test_data_protection(browser):
     wb = load_workbook(str(path)); ws = wb.active
     check('보호 옵션 끄면 텍스트 서식 미적용', ws['A2'].number_format != '@', ws['A2'].number_format)
     wb.close()
-    # 2) accept에 .ods · .xls
+    # 2) accept에 .ods 없음(미지원이라 제거) · .xls 포함
     acc = page.get_attribute('#file-input', 'accept')
-    check('csv-excel accept에 .ods · .xls 포함', '.ods' in acc and '.xls' in acc, acc)
+    check('csv-excel accept에 .ods 없음 · .xls 포함', '.ods' not in acc and '.xls' in acc, acc)
     for slug in ['to-json-md', 'encoding-fix', 'merge', 'split', 'dedupe', 'masking', 'diff', 'editor', 'vlookup', 'cleaner']:
         page.goto(BASE + slug + '.html')
         accs = page.locator('input[type=file]').evaluate_all('els => els.map(e => e.getAttribute("accept"))')
         if slug == 'encoding-fix':
             check(slug + ' accept(CSV 전용)', all('.csv' in a for a in accs), accs)
         else:
-            check(slug + ' accept에 .ods 포함', len(accs) > 0 and all('.ods' in a for a in accs), accs)
+            check(slug + ' accept에 .ods 없음', len(accs) > 0 and all('.ods' not in a for a in accs), accs)
     # ODS · XLS 실제 파싱
     page.goto(BASE + 'csv-excel.html')
     upload(page, '#file-input', 'sample_ods.ods')
